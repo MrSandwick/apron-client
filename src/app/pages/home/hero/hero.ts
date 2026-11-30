@@ -2,15 +2,23 @@ import { Component, ElementRef, OnDestroy, afterNextRender, inject, signal, view
 import { RouterLink } from '@angular/router';
 import { gsap } from 'gsap';
 import { Ahjoomah, AhjoomahMood } from '../../../shared/ahjoomah/ahjoomah';
-import { animateMascot, bonk, squish, stopNudge } from '../../../shared/ahjoomah/mascot-motion';
+import {
+  animateMascot,
+  bonk,
+  holdEyes,
+  squish,
+  stopNudge,
+} from '../../../shared/ahjoomah/mascot-motion';
 import { AhjoomahSound } from '../../../shared/sound/ahjoomah-sound';
 import { SoundToggle } from '../../../shared/sound/sound-toggle';
 import { whenMotionAllowed } from '../../../shared/motion';
 import { driftClouds } from '../../../shared/sky-clouds/sky-clouds';
 import { HeroScene } from './hero-scene';
 
-// How long her happy eyes last after a tap, in ms
-const TAP_JOY_MS = 1200;
+// How long her surprised face lasts after a tap, in ms
+const TAP_WOW_MS = 1200;
+// Seconds its closing animation takes (the animate-wow exit tokens in styles.css)
+const WOW_OUT = 0.32;
 // How far (px) the nearest scene layer shifts toward the cursor; farther layers move less
 const POINTER_SHIFT = 28;
 // How far, as a fraction of the hero's height, a layer at depth 0 sinks while the hero scrolls
@@ -28,7 +36,7 @@ const SKIP_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 // title, then pops her up from behind the wall with a greeting bonk;
 // any scroll, tap or key skips it. After that the scene drifts with scroll (and with the
 // cursor on desktop), clouds, smoke and lanterns idle gently, and she keeps her own life:
-// bob, blink, eye-follow, idle routines and the Reserve nudge. Sound is opt-in only.
+// bob, idle routines, eyes that open to follow the mouse and the Reserve nudge. Sound is opt-in.
 @Component({
   selector: 'app-home-hero',
   imports: [RouterLink, Ahjoomah, HeroScene, SoundToggle],
@@ -43,12 +51,14 @@ export class HomeHero implements OnDestroy {
   private media?: gsap.MatchMedia;
   private pointerMedia?: gsap.MatchMedia;
   private visibility?: IntersectionObserver;
-  private joyTimer?: ReturnType<typeof setTimeout>;
+  private wowTimer?: ReturnType<typeof setTimeout>;
+  // Pending return to calm while the wow face closes
+  private wowExit?: gsap.core.Tween;
   // True only while the reduced-motion query allows animation
   private motionOn = false;
 
-  // Open eyes that follow the cursor; closed happy arcs while Reserve is hovered or after a tap
-  readonly mood = signal<AhjoomahMood>('open');
+  // Calm (closed eyes, opening now and then); the wow face on Reserve hover or after a tap
+  readonly mood = signal<AhjoomahMood>('calm');
 
   constructor() {
     afterNextRender(() => {
@@ -90,7 +100,10 @@ export class HomeHero implements OnDestroy {
           }),
         );
 
-        const stopMascot = animateMascot(this.mascotEl(), { nudgeTarget: this.reserveCta().nativeElement });
+        const stopMascot = animateMascot(this.mascotEl(), {
+          nudgeTarget: this.reserveCta().nativeElement,
+          eyes: true,
+        });
         return () => {
           stopIntro();
           stopMascot();
@@ -206,19 +219,19 @@ export class HomeHero implements OnDestroy {
     });
   }
 
-  // Reserve hover/focus: happy eyes always, plus a squish and a soft ding when allowed
+  // Reserve hover/focus: wow face always, plus a squish and a soft ding when allowed
   cheer(on: boolean): void {
-    this.mood.set(on ? 'happy' : 'open');
+    this.setMood(on ? 'wow' : 'calm');
     if (!on) return;
     this.sound.play('ding');
     if (this.motionOn) squish(this.mascotEl());
   }
 
-  // Tap on Ahjoomah: brief happy eyes, a bonk-and-hop when motion is allowed, and no more nudges
+  // Tap on Ahjoomah: a brief wow face, a bonk-and-hop when motion is allowed, and no more nudges
   tap(): void {
-    this.mood.set('happy');
-    clearTimeout(this.joyTimer);
-    this.joyTimer = setTimeout(() => this.mood.set('open'), TAP_JOY_MS);
+    this.setMood('wow');
+    clearTimeout(this.wowTimer);
+    this.wowTimer = setTimeout(() => this.setMood('calm'), TAP_WOW_MS);
     this.sound.play('bonk');
     if (this.motionOn) {
       stopNudge(this.mascotEl());
@@ -226,12 +239,32 @@ export class HomeHero implements OnDestroy {
     }
   }
 
+  // With motion allowed, leaving the wow face plays its closing animation before calm returns
+  private setMood(mood: 'calm' | 'wow'): void {
+    // Already closing, so let it finish
+    if (mood === 'calm' && this.mood() === 'wow-out') return;
+    this.wowExit?.kill();
+    if (mood === 'calm' && this.motionOn && this.mood() === 'wow') {
+      this.mood.set('wow-out');
+      this.wowExit = gsap.delayedCall(WOW_OUT, () => this.showMood('calm'));
+      return;
+    }
+    this.showMood(mood);
+  }
+
+  // The wow face takes over from the idle eye routine, which carries on once she is calm
+  private showMood(mood: 'calm' | 'wow'): void {
+    this.mood.set(mood);
+    if (this.motionOn) holdEyes(this.mascotEl(), mood === 'wow');
+  }
+
   private mascotEl(): HTMLElement {
     return this.mascot().nativeElement as HTMLElement;
   }
 
   ngOnDestroy(): void {
-    clearTimeout(this.joyTimer);
+    clearTimeout(this.wowTimer);
+    this.wowExit?.kill();
     this.visibility?.disconnect();
     this.sound.ambience(false);
     this.media?.revert();

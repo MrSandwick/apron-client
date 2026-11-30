@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BrandEmblem } from '../../shared/brand/brand-emblem';
 
-// App footer shell: brand and socials, quick links, contact, and newsletter signup.
+// App footer shell: brand, socials and emblem, quick links, contact, and newsletter signup.
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, BrandEmblem],
   templateUrl: './footer.html',
 })
 export class Footer {

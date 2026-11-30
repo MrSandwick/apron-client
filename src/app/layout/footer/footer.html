@@ -3,11 +3,11 @@
   <!-- Above the cart page backdrop, which is drawn over the footer's background; invisible, so out of the tab order, while the cart intro plays -->
   <div class="relative z-10 mx-auto max-w-[1152px] in-data-[intro=playing]:invisible">
     <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-      <!-- Brand: logo, tagline, and socials -->
+      <!-- Brand: logo, tagline, socials and emblem -->
       <div>
         <a routerLink="/home" class="flex items-center gap-2.5">
-          <img src="images/ahjoomah-face.svg" alt="" aria-hidden="true" class="size-8" />
-          <span class="font-display text-[24px] text-brand-amber">Ahjoomah's</span>
+          <img src="images/ahjoomah-face.svg?v=2" alt="" aria-hidden="true" class="size-8" />
+          <span class="font-display text-[24px] text-brand-apron-deep">Ahjoomah's</span>
         </a>
         <p class="mt-1 font-kr text-[12px] text-brand-muted">아주마스</p>
         <p class="mt-4 font-kr text-[14px] leading-[1.6] text-brand-muted">
@@ -56,6 +56,9 @@
             </svg>
           </a>
         </div>
+
+        <!-- Full emblem as art; the brand name above already says it -->
+        <app-brand-emblem decorative class="mt-8 block w-36 lg:w-40" />
       </div>
 
       <!-- Quick Links: site sections -->

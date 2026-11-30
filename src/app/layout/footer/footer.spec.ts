@@ -103,6 +103,16 @@ describe('Footer', () => {
     expect(el.querySelector('a[href*="creativecommons.org/licenses/by/4.0"]')).toBeTruthy();
   });
 
+  // The full emblem is art beside the brand name, so assistive tech skips it
+  it('shows the brand emblem as decoration', () => {
+    const fixture = TestBed.createComponent(Footer);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const emblem = el.querySelector('app-brand-emblem svg');
+    expect(emblem?.getAttribute('aria-hidden')).toBe('true');
+    expect(emblem?.hasAttribute('role')).toBe(false);
+  });
+
   // The cart intro covers the footer, so its links must not be reachable by keyboard meanwhile
   it('hides its content while the cart intro plays', () => {
     const fixture = TestBed.createComponent(Footer);

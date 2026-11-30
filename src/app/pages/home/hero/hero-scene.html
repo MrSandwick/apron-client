@@ -19,8 +19,9 @@
     <app-sky-clouds data-intro class="size-full" />
   </div>
 
-  <!-- Far mountains (Bukhansan-style ridges) -->
-  <div data-layer data-depth="0.2" aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[52%]">
+  <!-- Far mountains (Bukhansan-style ridges). The landscape layers overhang both sides by more
+       than the cursor parallax can shift them, so a border is never bared -->
+  <div data-layer data-depth="0.2" aria-hidden="true" class="absolute -inset-x-8 bottom-0 h-[52%]">
     <svg data-intro viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" class="size-full fill-[#a5bac5]">
       <path
         d="M0 300V172C120 124 200 92 300 110s160-50 260-40 160 70 280 50 200-80 320-60 200 70 280 60v198Z"
@@ -29,7 +30,7 @@
   </div>
 
   <!-- City skyline with Namsan Tower on its hill -->
-  <div data-layer data-depth="0.35" aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[40%]">
+  <div data-layer data-depth="0.35" aria-hidden="true" class="absolute -inset-x-8 bottom-0 h-[40%]">
     <svg data-intro viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" class="size-full fill-[#8fa6b2]">
       <!-- Namsan hill and tower -->
       <path d="M940 260c40-70 100-100 160-100s120 30 160 100Z" />
@@ -52,7 +53,7 @@
 
   <!-- Hanok rooftops with upturned eaves, a chimney sending up smoke, and a continuous wall
        along the bottom so there's never a gap where the mascot's cut-off edge could show -->
-  <div data-layer data-depth="0.55" aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[26%]">
+  <div data-layer data-depth="0.55" aria-hidden="true" class="absolute -inset-x-8 bottom-0 h-[26%]">
     <svg data-intro viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" class="size-full overflow-visible fill-[#6f8692]">
       <g>
         <rect x="378" y="88" width="16" height="40" />

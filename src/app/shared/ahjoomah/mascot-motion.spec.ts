@@ -4,11 +4,11 @@ import { gsap } from 'gsap';
 import { Ahjoomah } from './ahjoomah';
 import { animateMascot, bonk, squish, stopNudge } from './mascot-motion';
 
-// Host with an open-eyed mascot and a stand-in Reserve button for the nudge
+// Host with a mascot and a stand-in Reserve button for the nudge
 @Component({
   imports: [Ahjoomah],
   template: `
-    <div data-testid="root"><app-ahjoomah mood="open" /></div>
+    <div data-testid="root"><app-ahjoomah /></div>
     <button type="button" data-testid="target">Reserve</button>
   `,
 })
@@ -40,12 +40,14 @@ describe('mascot motion', () => {
     vi.restoreAllMocks();
   });
 
-  // Cleanup must detach the window pointer listener it added
-  it('removes its pointermove listener on cleanup', () => {
-    const remove = vi.spyOn(window, 'removeEventListener');
+  // Without the eyes option nothing follows the cursor; cleanup detaches the tab listener
+  it('never listens to the pointer by default and unhooks visibilitychange on cleanup', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
     const cleanup = animateMascot(root);
     cleanup();
-    expect(remove.mock.calls.some(([type]) => type === 'pointermove')).toBe(true);
+    expect(add.mock.calls.some(([type]) => type === 'pointermove')).toBe(false);
+    expect(remove.mock.calls.some(([type]) => type === 'visibilitychange')).toBe(true);
   });
 
   // The target wiggles on schedule until the visitor hovers it, then never again

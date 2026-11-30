@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { gsap } from 'gsap';
+import { animateMascot } from '../../../shared/ahjoomah/mascot-motion';
 import { HomeHero } from './hero';
 
 describe('HomeHero', () => {
@@ -38,6 +40,16 @@ describe('HomeHero', () => {
     expect(decorative.every((l) => l.getAttribute('aria-hidden') === 'true')).toBe(true);
   });
 
+  // The landscape layers reach past both sides, so cursor parallax never bares a border
+  it('overhangs the landscape layers past the side edges', () => {
+    const fixture = TestBed.createComponent(HomeHero);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    for (const depth of ['0.2', '0.35', '0.55']) {
+      expect(el.querySelector(`[data-depth="${depth}"]`)?.classList).toContain('-inset-x-8');
+    }
+  });
+
   // Sound is opt-in, so the hero offers a toggle that starts off
   it('offers an opt-in sound toggle that starts off', () => {
     const fixture = TestBed.createComponent(HomeHero);
@@ -65,25 +77,25 @@ describe('HomeHero', () => {
     expect(el.querySelector('app-section-canvas')).toBeNull();
   });
 
-  // Hovering Reserve switches her to happy eyes, and leaving switches back
-  it('makes Ahjoomah happy while Reserve is hovered', () => {
+  // Hovering Reserve switches her to the wow face, and leaving switches back to calm
+  it('shows the wow face while Reserve is hovered', () => {
     const fixture = TestBed.createComponent(HomeHero);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const reserve = el.querySelector<HTMLAnchorElement>('a[href="/reservations"]');
-    expect(el.querySelector('[data-testid="eyes-open"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="eyes-calm"]')).toBeTruthy();
 
     reserve?.dispatchEvent(new Event('mouseenter'));
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="eyes-happy"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="eyes-wow"]')).toBeTruthy();
 
     reserve?.dispatchEvent(new Event('mouseleave'));
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="eyes-open"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="eyes-calm"]')).toBeTruthy();
   });
 
-  // On phones the tap is her main interaction: she's a labelled button and gets happy when tapped
-  it('reacts with happy eyes when Ahjoomah is tapped', () => {
+  // On phones the tap is her main interaction: she's a labelled button and reacts when tapped
+  it('reacts with the wow face when Ahjoomah is tapped', () => {
     const fixture = TestBed.createComponent(HomeHero);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -93,7 +105,57 @@ describe('HomeHero', () => {
 
     button?.click();
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="eyes-happy"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="eyes-wow"]')).toBeTruthy();
+  });
+
+  // Only the hero mascot carries open eyes, hidden until motion code reveals them
+  it('gives its mascot hidden open eyes', () => {
+    const fixture = TestBed.createComponent(HomeHero);
+    fixture.detectChanges();
+    const eyes = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="eyes-open"]');
+    expect(eyes?.getAttribute('class')).toContain('invisible');
+  });
+
+  // The real hero events hold the idle eye routine for the wow face, then hand it back
+  it('holds the idle eyes while the wow face is up', () => {
+    gsap.ticker.remove(gsap.updateRoot);
+    let now = gsap.ticker.time;
+    gsap.updateRoot(now);
+    const advance = (secs: number) => {
+      for (let i = Math.round(secs / 0.05); i > 0; i--) gsap.updateRoot((now += 0.05));
+    };
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const fixture = TestBed.createComponent(HomeHero);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const mascot = el.querySelector('app-ahjoomah') as HTMLElement;
+    const reserve = el.querySelector('a[href="/reservations"]') as HTMLAnchorElement;
+    const isOpen = () =>
+      mascot.querySelector<SVGGElement>('[data-part="open-eyes"]')?.style.visibility === 'inherit';
+    // Stands in for the motion-allowed build, which the test DOM never runs
+    fixture.componentInstance['motionOn'] = true;
+    const cleanup = animateMascot(mascot, { idle: false, eyes: true });
+
+    reserve.dispatchEvent(new Event('mouseenter'));
+    fixture.detectChanges();
+    advance(5);
+    reserve.dispatchEvent(new Event('mouseleave'));
+    fixture.detectChanges();
+    // The wow face closes first, still on screen, then she is calm
+    expect(fixture.componentInstance.mood()).toBe('wow-out');
+    expect(el.querySelector('[data-testid="eyes-wow"]')).toBeTruthy();
+    advance(0.4);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.mood()).toBe('calm');
+    // A fresh gap starts once calm, so she doesn't open straight away
+    advance(4.5);
+    expect(isOpen()).toBe(false);
+    advance(0.7);
+    expect(isOpen()).toBe(true);
+
+    cleanup();
+    gsap.ticker.add(gsap.updateRoot);
+    vi.restoreAllMocks();
   });
 
   // The title reads as one phrase, and the mascot stands in the scene's stage, not the heading

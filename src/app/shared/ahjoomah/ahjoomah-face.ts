@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-// Poses of the face mascot: dozing, happy hop, or a wink with a waving hand
+// Poses of the face mascot: dozing, happy hop, or a wave
 export type AhjoomahFaceMood = 'sleepy' | 'delighted' | 'waving';
 
 // Whole-svg motion per mood. Full class names are kept as literals so Tailwind can see them.
