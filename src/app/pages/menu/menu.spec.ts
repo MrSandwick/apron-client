@@ -238,14 +238,13 @@ describe('Menu ordering', () => {
     expect((q(el, 'item-dialog') as HTMLDialogElement).open).toBe(false);
   });
 
-  // Adding closes the dialog, shows the toast and the cart bar, and the toast then goes away
-  it('confirms an add with a toast and a cart bar', async () => {
+  // Adding closes the dialog and shows the toast, which then goes away; no cart bar appears
+  it('confirms an add with a toast', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { fixture, el } = await setup(load);
     vi.spyOn(TestBed.inject(Location), 'back').mockImplementation(
       () => void TestBed.inject(Router).navigateByUrl('/'),
     );
-    expect(q(el, 'menu-cart-bar')).toBeNull();
     fixture.debugElement
       .queryAll(By.directive(DishCard))[0]
       .triggerEventHandler('select', ORDERABLE[0].dishes[0]);
@@ -255,17 +254,13 @@ describe('Menu ordering', () => {
     const toast = q(el, 'menu-cart-toast');
     expect(toast?.getAttribute('role')).toBe('status');
     expect(toast?.textContent).toContain('Added to cart');
-    const bar = q(el, 'menu-cart-bar');
-    expect(bar?.textContent).toContain('1 item');
-    expect(bar?.textContent).toContain('$12');
-    expect(bar?.querySelector('a')?.getAttribute('href')).toBe('/cart');
+    expect(q(el, 'menu-cart-bar')).toBeNull();
     expect(TestBed.inject(Router).url).not.toContain('item=');
 
     vi.advanceTimersByTime(5000);
     await fixture.whenStable();
     // The live region stays, only its text goes
     expect(q(el, 'menu-cart-toast')?.textContent?.trim()).toBe('');
-    expect(q(el, 'menu-cart-bar')).toBeTruthy();
   });
 
   // A shared ?item= link opens that dish once the menu is there
@@ -323,19 +318,6 @@ describe('Menu ordering', () => {
     expect((q(el, 'item-dialog') as HTMLDialogElement).open).toBe(false);
   });
 
-  // Room is kept under the page for the fixed cart bar
-  it('pads the page while the cart bar shows', async () => {
-    const { fixture, el } = await setup(load);
-    const main = q(el, 'menu-page')!;
-    expect(main.className).toContain('pb-24');
-    fixture.debugElement
-      .queryAll(By.directive(DishCard))[0]
-      .triggerEventHandler('select', ORDERABLE[0].dishes[0]);
-    await fixture.whenStable();
-    q(el, 'item-dialog-add')?.click();
-    await fixture.whenStable();
-    expect(main.className).toContain('pb-44');
-  });
 });
 
 // Tagged dishes across a food category, a second food category and a drink category

@@ -44,14 +44,19 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 })
 export class HomeVisit {
   // The restaurant's location, shown in the left half of the panel. It is the only one, in
-  // Chicago; the address is a placeholder until real data exists.
-  readonly locations = [{ city: 'Chicago', address: '123 Lorem St, Chicago IL 00000' }];
+  // Chicago, as listed on the live site.
+  readonly locations = [{ city: 'Chicago', address: '218 W Cermak Rd, Chicago IL 60616' }];
+
+  // Public contact details; the map link opens the address in Google Maps
+  readonly phone = { label: '(312) 326-2800', href: 'tel:+13123262800' };
+  readonly mapUrl =
+    'https://www.google.com/maps/search/?api=1&query=218+W+Cermak+Rd+Chicago+IL+60616';
 
   // Opening hours; `days` uses Date#getDay() numbering (0 = Sunday) to highlight today
   readonly hours = [
-    { label: 'Mon – Thu', time: '11:00 AM – 10:00 PM', days: [1, 2, 3, 4] },
-    { label: 'Fri – Sat', time: '11:00 AM – 12:00 AM', days: [5, 6] },
-    { label: 'Sunday', time: '12:00 PM – 9:00 PM', days: [0] },
+    { label: 'Mon – Thu', time: '11:00 AM – 9:30 PM', days: [1, 2, 3, 4] },
+    { label: 'Fri – Sat', time: '11:00 AM – 10:00 PM', days: [5, 6] },
+    { label: 'Sunday', time: '11:00 AM – 9:30 PM', days: [0] },
   ];
 
   // Chicago weekday and time. Set in the browser only, so prerendered HTML never bakes in the build time.

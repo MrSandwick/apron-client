@@ -11,11 +11,11 @@ import { whenMotionAllowed } from '../../../shared/motion';
   templateUrl: './statement.html',
 })
 export class HomeStatement implements OnDestroy {
-  // Placeholder brand copy; swap for the final line when it's written.
+  // UNESCO's line on kimchi-making, word for word as quoted on the live site
   readonly text =
-    'Charcoal on the grill, jjigae bubbling at the table and banchan that keeps on coming. A Seoul night out, served in Chicago.';
+    'The tradition of Kimchi-making is an essential part in the life of Koreans, which finds its manifestation in every locals and season, and its community includes all Koreans.';
   // Words rendered in the accent colour once lit
-  private readonly accent = new Set(['Seoul', 'night', 'out,']);
+  private readonly accent = new Set(['Kimchi-making', 'Koreans,']);
 
   readonly words = this.text.split(' ').map((word) => ({ word, accent: this.accent.has(word) }));
 

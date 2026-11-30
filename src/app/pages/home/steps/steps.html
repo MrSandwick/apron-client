@@ -3,7 +3,7 @@
      the sun and the heading colour change round by round -->
 <section
   #section
-  class="group relative overflow-hidden bg-[linear-gradient(to_bottom,var(--color-sky-afternoon),var(--color-sky-golden)_18%,var(--color-sky-sunset)_45%,var(--color-sky-dusk)_72%,var(--color-sky-twilight))] px-6 py-24 [&.is-pinned]:flex [&.is-pinned]:h-[calc(100svh-65px)] [&.is-pinned]:items-center [&.is-pinned]:py-0"
+  class="group relative overflow-hidden bg-[linear-gradient(to_bottom,var(--color-sky-afternoon),var(--color-sky-golden)_18%,var(--color-sky-sunset)_45%,var(--color-sky-dusk)_72%,var(--color-sky-twilight))] px-6 py-14 md:py-24 [&.is-pinned]:flex [&.is-pinned]:h-[calc(100svh-65px)] [&.is-pinned]:items-center [&.is-pinned]:py-0"
   data-testid="home-steps"
 >
   <!-- Setting sun: sinks below the section's bottom edge as the rounds advance (pinned mode) -->
@@ -16,12 +16,20 @@
   <div class="relative mx-auto grid w-full max-w-[1152px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start lg:gap-20 lg:group-[.is-pinned]:items-center">
     <!-- Heading + big round counter; its colour flips from ink to light at dusk (pinned mode) -->
     <div #lead class="text-day-ink">
-      <p class="eyebrow text-current">How a night goes</p>
+      <p class="eyebrow text-current">Dine-in only</p>
       <h2 class="mt-3 font-display text-[40px] leading-[1.05] sm:text-[56px]">
-        Four rounds<br />at the grill
+        Daily<br />specials
       </h2>
       <!-- Optional Ahjoomah line -->
       <app-voice-bubble section="steps" class="mt-6 block max-w-[300px] empty:hidden" />
+      <!-- Terms as short chips; they follow the heading colour as the sky darkens -->
+      <ul class="mt-5 flex max-w-[380px] flex-wrap gap-2">
+        @for (t of terms; track t) {
+          <li class="rounded-full border border-current/25 px-3 py-1 font-sans text-[12px] font-bold">
+            {{ t }}
+          </li>
+        }
+      </ul>
 
       <!-- Round counter: digits slide like an odometer (pinned mode only) -->
       <div class="mt-10 hidden items-end gap-4 group-[.is-pinned]:flex" aria-hidden="true">
@@ -41,24 +49,30 @@
       </div>
     </div>
 
-    <!-- Stage: rounds stack on top of each other when pinned, list normally -->
-    <ol class="relative grid gap-4 group-[.is-pinned]:block group-[.is-pinned]:h-[340px]">
+    <!-- Stage: rounds stack on top of each other when pinned; on phones they become a swipeable
+         row (saves height, no pinning there); otherwise a plain list -->
+    <ol
+      class="relative grid min-w-0 gap-4 group-[.is-pinned]:block group-[.is-pinned]:h-[300px] max-md:-mx-6 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-6 max-md:overflow-x-auto max-md:px-6 max-md:pb-2 max-md:[scrollbar-width:none]"
+    >
       @for (r of rounds; track $index) {
         <li
           data-round
-          class="rounded-[28px] border border-white/10 bg-sky-night p-6 group-[.is-pinned]:absolute group-[.is-pinned]:inset-0 group-[.is-pinned]:flex group-[.is-pinned]:flex-col group-[.is-pinned]:justify-end sm:p-10"
+          class="rounded-[28px] border border-white/10 bg-sky-night p-6 max-md:w-[82%] max-md:shrink-0 max-md:snap-center group-[.is-pinned]:absolute group-[.is-pinned]:inset-0 group-[.is-pinned]:flex group-[.is-pinned]:flex-col group-[.is-pinned]:justify-center sm:p-8"
         >
           <!-- Dish slot sits above the copy on phones and beside it from sm up -->
-          <div class="flex flex-col gap-5 sm:flex-row-reverse sm:items-end sm:justify-between sm:gap-8">
-            <app-dish-art [kind]="r.dish" class="w-24 shrink-0 sm:w-44" />
+          <div class="flex flex-col gap-5 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6">
+            <app-dish-art [kind]="r.dish" class="w-20 shrink-0 sm:w-36" />
             <div>
               <span class="font-sans text-[13px] font-bold uppercase tracking-[0.25em] text-brand-chili">
-                Round 0{{ $index + 1 }}
+                {{ r.day }}
               </span>
-              <h3 class="mt-3 font-display text-[30px] leading-tight text-brand-cream sm:text-[44px]">
-                {{ r.title }}
+              <h3 class="mt-3 font-display text-[28px] leading-tight text-balance text-brand-cream sm:text-[38px]">
+                {{ r.deal }}
               </h3>
-              <p class="mt-3 max-w-[440px] font-kr text-[16px] leading-[1.7] text-brand-cream/75 sm:text-[17px]">{{ r.body }}</p>
+              <p class="mt-3 max-w-[440px] font-kr text-[16px] leading-[1.6] text-brand-cream/75 sm:text-[17px]">
+                {{ r.pick }}
+                <span class="font-display text-[24px] text-brand-amber">{{ r.price }}</span>
+              </p>
             </div>
           </div>
         </li>

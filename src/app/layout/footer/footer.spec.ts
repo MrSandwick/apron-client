@@ -19,36 +19,69 @@ describe('Footer', () => {
     // Quick Links cover the whole page set.
     const hrefs = Array.from(el.querySelectorAll('nav a, ul a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(expect.arrayContaining(['/home', '/menu', '/reservations']));
-    // Order Online now leads to the menu, and nothing links to the retired /order
-    const order = Array.from(el.querySelectorAll('a')).find((a) =>
-      a.textContent?.includes('Order Online'),
-    );
-    expect(order?.getAttribute('href')).toBe('/menu');
+    // One Order link leads to the menu, delivery and pickup are not split, and nothing links to /order
+    const order = Array.from(el.querySelectorAll('a')).filter((a) => a.textContent?.trim() === 'Order');
+    expect(order.length).toBe(1);
+    expect(order[0].getAttribute('href')).toBe('/menu');
+    expect(el.textContent).not.toContain('Order Delivery');
+    expect(el.textContent).not.toContain('Order Pick');
     expect(hrefs).not.toContain('/order');
   });
 
-  it('exposes contact links and a labelled newsletter field', () => {
+  // Real contact details from the live site, with no opening hours in the footer
+  it('shows the real phone, email and address, and no hours', () => {
     const fixture = TestBed.createComponent(Footer);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    // Email and phone are real links.
-    expect(el.querySelector('a[href^="mailto:"]')).toBeTruthy();
-    expect(el.querySelector('a[href^="tel:"]')).toBeTruthy();
-    // Email input is present and accessibly labelled.
+    expect(el.querySelector('a[href="tel:+13123262800"]')?.textContent).toContain('(312) 326-2800');
+    expect(el.querySelector('a[href="mailto:ahjoomahchicago@gmail.com"]')).toBeTruthy();
+    const text = el.textContent ?? '';
+    expect(text).toContain('218 W Cermak Rd, Chicago IL 60616');
+    expect(el.querySelector('a[href*="google.com/maps"]')).toBeTruthy();
+    expect(text).not.toContain('11:00 AM');
+    expect(text).not.toContain('Sun – Thu');
+  });
+
+  // Labelled newsletter field stays
+  it('has a labelled newsletter field', () => {
+    const fixture = TestBed.createComponent(Footer);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
     const email = el.querySelector('input#newsletter-email');
     expect(email?.getAttribute('type')).toBe('email');
     expect(el.querySelector('label[for="newsletter-email"]')).toBeTruthy();
   });
 
-  it('has four labelled social buttons and no emoji credit', () => {
+  // The three social profiles from the live site open safely in a new tab
+  it('links the three social profiles from the live site', () => {
     const fixture = TestBed.createComponent(Footer);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    for (const name of ['Instagram', 'TikTok', 'X', 'YouTube']) {
-      expect(el.querySelector(`button[aria-label="${name}"]`)).toBeTruthy();
+    const expected: Record<string, string> = {
+      Facebook: 'https://www.facebook.com/ahjoomah/',
+      Instagram: 'https://www.instagram.com/ahjoomahsapron/',
+      'X (Twitter)': 'https://twitter.com/AhjoomahsApron',
+    };
+    for (const [name, href] of Object.entries(expected)) {
+      const link = el.querySelector(`a[aria-label="${name}"]`);
+      expect(link?.getAttribute('href')).toBe(href);
+      expect(link?.getAttribute('rel')).toContain('noopener');
     }
-    // Guards the no-emoji rule: the credit uses an SVG, not the literal flame.
-    expect(el.textContent).toContain('Made with');
+    // No invented profiles
+    expect(el.querySelector('[aria-label="TikTok"]')).toBeNull();
+    expect(el.querySelector('[aria-label="YouTube"]')).toBeNull();
+  });
+
+  // Press links and the speech-bubble toggle are gone; the credit names the maker, with no emoji
+  it('has no press links or voice toggle and credits the maker', () => {
+    const fixture = TestBed.createComponent(Footer);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('a[href*="checkplease.wttw.com"]')).toBeNull();
+    expect(el.querySelector('a[href*="restaurantguru.com"]')).toBeNull();
+    expect(el.querySelector('app-voice-toggle')).toBeNull();
+    expect(el.textContent).toContain('Made by Baatyrbek Turatov');
+    // Guards the no-emoji rule.
     expect(el.textContent).not.toContain('\u{1F525}');
   });
 
