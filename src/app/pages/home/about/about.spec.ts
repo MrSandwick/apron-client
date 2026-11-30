@@ -32,15 +32,15 @@ describe('HomeAbout', () => {
     expect([check, guru].every((a) => a?.getAttribute('rel')?.includes('noopener'))).toBe(true);
   });
 
-  // Sits in the daylight part of the page with the engraved wood logo as its art
-  it('renders in daylight with the wood logo and the neighbourhood', () => {
+  // Sits in the daylight part of the page with the engraved wood board as its art
+  it('renders in daylight with the wood board and the neighbourhood', () => {
     const fixture = TestBed.createComponent(HomeAbout);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const section = el.querySelector('[data-testid="home-about"]');
     expect(section?.classList).toContain('from-sky-noon');
     const art = el.querySelector('figure img');
-    expect(art?.getAttribute('src')).toBe('images/ahjoomah-wood.svg');
+    expect(art?.getAttribute('src')).toBe('images/ahjoomah-wood.svg?v=2');
     expect(art?.getAttribute('alt')).toContain('engraved');
     expect(el.textContent).toContain('Chinatown, Chicago');
     expect(el.textContent).not.toContain('Since 2019');

@@ -6,155 +6,99 @@
   focusable="false"
   data-testid="ahjoomah-face"
 >
-  <!-- Amber badge behind the head -->
-  <circle cx="32" cy="32" r="31" class="fill-brand-amber" />
+  <!-- Near-white disc with an amber ring behind the head -->
+  <circle cx="32" cy="32" r="30.5" class="fill-mark-disc stroke-brand-amber" stroke-width="1.5" />
 
-  <!-- Extras that sit above the head: sleepy z marks -->
-  @if (mood() === 'sleepy') {
-    <g
-      class="fill-none stroke-mascot-hair"
-      stroke-width="1.6"
+  <!-- Head mark, scaled so the rolling pin handles stay inside the ring -->
+  <g transform="translate(7 2) scale(0.82)">
+    <!-- Rolling pin behind the chin: barrel, thin handles and two beads -->
+    <g class="fill-mark-ink" data-part="pin">
+      <rect x="8.1" y="51.3" width="42.7" height="6.9" rx="3.1" ry="3.4" />
+      <rect x="2.6" y="54.7" width="58.6" height="1.3" rx="1.2" ry="0.7" />
+      <path
+        d="M52.5 56L53 54.7C53.5 54.1 54 53.4 54.6 53.4C55.2 53.4 55.6 54.1 56 54.7L56.2 55.6L55.4 56.9C55 57.1 54.4 57.3 53.9 57.3C53.5 57.3 53.3 57.2 53.1 57ZM56.1 55.9L56.5 54.7C56.7 54.4 56.9 54.2 57.2 54.3L57.9 54.4L58.5 54.8L58.7 55.9C58.3 56.3 57.8 56.7 57.4 56.9C56.9 56.6 56.5 56.3 56.1 55.9Z"
+      />
+    </g>
+
+    <!-- Ear loops -->
+    <path
+      d="M7.3 41C6.1 41.6 5.6 42.7 5.6 44.1C5.6 46.7 7.8 48.6 12.3 49.7M51.6 41C52.7 41.6 53.3 42.8 53.3 44.1C53.3 46.7 51.1 48.5 46.9 50"
+      class="fill-mark-skin stroke-mark-ink"
+      stroke-width="1.2"
       stroke-linecap="round"
-      stroke-linejoin="round"
-      data-part="zzz"
-    >
-      <path d="M45 7h5l-5 5h5" />
-      <path d="M53 15h3.4l-3.4 3.4h3.4" />
+    />
+
+    <!-- Face with its ink outline down to the pointed chin -->
+    <path
+      d="M5.5 30.8C5.9 36.8 8.1 42.8 10.6 47C12.1 49.4 13.6 51.2 14.7 52.5C17 55.2 23 57.9 30.4 60.1C37.5 57.9 42.6 54.7 46.5 51.2C49.4 48.3 52.2 41.7 53.8 34.2L53.3 30L28.2 18L5.9 30Z"
+      class="fill-mark-skin"
+    />
+    <path
+      d="M6 36C6.9 39.4 8.5 43.3 10.6 47C12.1 49.4 13.6 51.2 14.7 52.5C17 55.2 23 57.9 30.4 60.1C37.5 57.9 42.6 54.7 46.5 51.2C49.4 48.3 52.2 41.7 53.9 34"
+      class="fill-none stroke-mascot-hair"
+      stroke-width="1.3"
+    />
+
+    <!-- Hair dome with the pointed parting -->
+    <path
+      d="M4.3 30.6C4.3 26.1 5.9 21.4 8.9 17.4C12.5 12.5 17.4 9.3 22.8 8.5C26 8.1 29 7.5 30.9 7.2C31.7 7 33.1 7 34.1 7.2C36.6 7.7 39.6 9.2 42.6 10.5C46.7 12.3 49.6 15.1 51.6 18.9C53.8 23.1 54.6 27.4 54.6 31.7C54.6 32.5 54.6 33.4 54.5 34C54 36.4 53.3 38.3 52.2 39.6C51.8 39.9 51.4 39.9 51 39.7C49.8 39.2 45.6 36.3 40.9 32.5C36.6 29.1 29.8 23.7 28.2 21.5C26.8 24.4 24.7 27 22.2 29C19.1 31.9 15.3 34.9 12.3 37.3L7.9 41.1C6.1 37.6 4.3 33.8 4.3 30.6Z"
+      class="fill-mascot-hair"
+    />
+
+    <g data-part="eyes">
+      @if (mood() === 'sleepy') {
+        <!-- Flat, slightly drooping closed-eye lines -->
+        <path
+          d="M12.7 40.8Q18.9 43.1 25.1 40.8M33.4 40.8Q39.6 43.1 45.8 40.8"
+          class="fill-none stroke-mark-ink"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          data-part="eyes-sleepy"
+        />
+      } @else {
+        <!-- The logo's closed happy arcs, with a lash flick at each outer end -->
+        <path
+          d="M13.4 41.6C14.7 40.4 16.8 39 19.4 39C21.6 39 23.6 39.9 25.6 41.5L24.5 41.7C23.6 41.2 20.9 40.7 18.5 40.6C16.2 40.6 14.1 41.4 12.9 42.8ZM32.9 41.6C34.3 40.3 36.5 39 38.7 39C40.8 39 42.7 39.9 44.4 41.6L44.9 42.9C43.8 41.7 42.1 40.5 39.6 40.6C36.8 40.8 34.6 41.2 34 41.7Z"
+          class="fill-mark-ink"
+          data-part="eyes-arc"
+        />
+        <path
+          d="M11.5 40.3L13.6 41.7L12.9 42.8L10.9 42.8L12 41.7ZM46.2 40.2L45.7 41.7L46.7 42.9L44.9 42.9L44.1 41.7Z"
+          class="fill-mark-ink"
+          data-part="lashes"
+        />
+      }
+    </g>
+  </g>
+
+  @if (mood() === 'sleepy') {
+    <!-- Sleepy z marks above the head, backed in disc colour so they read over the hair -->
+    <g stroke-linecap="round" stroke-linejoin="round" data-part="zzz">
+      <path
+        d="M47 5h5l-5 5h5M55 13.5h3.4l-3.4 3.4h3.4"
+        class="fill-none stroke-mark-disc"
+        stroke-width="4"
+      />
+      <path
+        d="M47 5h5l-5 5h5M55 13.5h3.4l-3.4 3.4h3.4"
+        class="fill-none stroke-mark-ink"
+        stroke-width="1.6"
+      />
     </g>
   }
 
-  <!-- Hair: rounded dome that drops into a short bob -->
-  <path d="M13 29a19 19 0 0 1 38 0v10q0 3-3 3H16q-3 0-3-3z" class="fill-mascot-hair" />
-
-  <!-- Face, with the pointed parting cut into the hairline -->
-  <path d="M15.5 33Q17 24 32 17q15 7 16.5 16a16.5 16.5 0 0 1-33 0z" class="fill-mascot-skin" />
-
-  @switch (mood()) {
-    @case ('sleepy') {
-      <!-- Flat, slightly drooping closed-eye lines -->
-      <g
-        class="fill-none stroke-mascot-hair"
-        stroke-width="2.6"
-        stroke-linecap="round"
-        data-part="eyes"
-      >
-        <path d="M21.5 36q3.5 1.8 7 0M35.5 36q3.5 1.8 7 0" />
-      </g>
-
-      <!-- Soft blush -->
-      <g class="fill-mascot-blush" data-part="blush">
-        <circle cx="22" cy="41.5" r="2.2" />
-        <circle cx="42" cy="41.5" r="2.2" />
-      </g>
-
-      <!-- Small round 'o' mouth -->
-      <g data-part="mouth">
-        <ellipse cx="32" cy="42" rx="1.6" ry="2" class="fill-mascot-hair" data-part="mouth-o" />
-      </g>
-    }
-    @case ('waving') {
-      <!-- Wink: left eye open, right eye a closed arc -->
-      <g data-part="eyes">
-        <g data-part="wink">
-          <circle cx="25" cy="35.5" r="2.6" class="fill-mascot-hair" />
-          <circle cx="25.9" cy="34.6" r="0.8" class="fill-white" />
-        </g>
-        <path
-          d="M35.5 36.5q3.5-4 7 0"
-          class="fill-none stroke-mascot-hair"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-      </g>
-
-      <!-- Regular blush -->
-      <g class="fill-mascot-blush" data-part="blush">
-        <circle cx="22" cy="41.5" r="2.2" />
-        <circle cx="42" cy="41.5" r="2.2" />
-      </g>
-
-      <!-- Small closed smile -->
-      <g data-part="mouth">
-        <path
-          d="M29 40.2q3 2.6 6 0"
-          class="fill-none stroke-mascot-hair"
-          stroke-width="1.6"
-          stroke-linecap="round"
-        />
-      </g>
-
-      <!-- Waving hand beside the head; the group pivots at its bottom-left, the wrist -->
-      <g
-        class="[transform-box:fill-box] origin-bottom-left motion-safe:animate-mascot-wave"
-        data-part="hand"
-      >
-        <path
-          d="M52.5 41L55.5 34"
-          class="fill-none stroke-mascot-skin"
-          stroke-width="3.4"
-          stroke-linecap="round"
-        />
-        <circle
-          cx="56"
-          cy="30.5"
-          r="4.4"
-          class="fill-mascot-skin stroke-mascot-hair"
-          stroke-width="1.4"
-        />
-      </g>
-    }
-    @default {
-      <!-- Delighted: the logo's closed happy arcs -->
-      <g
-        class="fill-none stroke-mascot-hair"
-        stroke-width="3"
-        stroke-linecap="round"
-        data-part="eyes"
-      >
-        <path d="M21.5 36.5q3.5-4 7 0M35.5 36.5q3.5-4 7 0" />
-      </g>
-
-      <!-- Stronger blush -->
-      <g class="fill-mascot-blush" data-part="blush">
-        <circle cx="21.5" cy="41.5" r="3.2" />
-        <circle cx="42.5" cy="41.5" r="3.2" />
-      </g>
-
-      <!-- Open smile -->
-      <g data-part="mouth">
-        <path d="M28 39.8q4 6 8 0z" class="fill-mascot-hair" data-part="smile" />
-      </g>
-    }
+  @if (mood() === 'waving') {
+    <!-- Waving mitten beside the head; the group pivots at its bottom-left, the wrist -->
+    <g
+      class="[transform-box:fill-box] origin-bottom-left motion-safe:animate-mascot-wave"
+      data-part="hand"
+    >
+      <path
+        d="M54.4 38.4C53.8 36.6 52.4 35.4 51.2 33.6C50.2 31.8 51.8 30.4 53.2 31.8L54.4 33C53.8 29 54.6 25.4 57.6 24.9C61 24.4 62.8 27.4 62.2 31C61.8 34.2 60.6 36.4 59.4 38.6Z"
+        class="fill-mark-skin stroke-mark-ink"
+        stroke-width="1.3"
+        stroke-linejoin="round"
+      />
+    </g>
   }
-
-  <!-- Rolling pin across the chin: handles, then the barrel -->
-  <g data-part="pin">
-    <rect
-      x="6"
-      y="46.5"
-      width="9"
-      height="3.4"
-      rx="1.7"
-      class="fill-kitchen-wood-dark stroke-mascot-hair"
-      stroke-width="1.4"
-    />
-    <rect
-      x="49"
-      y="46.5"
-      width="9"
-      height="3.4"
-      rx="1.7"
-      class="fill-kitchen-wood-dark stroke-mascot-hair"
-      stroke-width="1.4"
-    />
-    <rect
-      x="14"
-      y="45"
-      width="36"
-      height="6.4"
-      rx="3.2"
-      class="fill-mascot-pin stroke-mascot-hair"
-      stroke-width="1.6"
-    />
-  </g>
 </svg>

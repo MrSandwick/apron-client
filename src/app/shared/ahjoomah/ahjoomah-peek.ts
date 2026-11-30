@@ -15,14 +15,19 @@ import { whenMotionAllowed } from '../motion';
     <!-- Clipping frame: shows roughly her head and shoulders -->
     <div #frame class="aspect-[200/150] overflow-hidden" data-testid="ahjoomah-peek">
       <div #figure class="will-change-transform">
-        <app-ahjoomah [mood]="mood()" [decorative]="true" />
+        <!-- Peeks sit on dark skies too, so they switch on the light rim around her hair -->
+        <app-ahjoomah
+          class="[&_[data-part=hair-rim]]:visible"
+          [mood]="mood()"
+          [decorative]="true"
+        />
       </div>
     </div>
   `,
   host: { class: 'block pointer-events-none' },
 })
 export class AhjoomahPeek implements OnDestroy {
-  readonly mood = input<AhjoomahMood>('open');
+  readonly mood = input<AhjoomahMood>('calm');
 
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
   private readonly figure = viewChild.required<ElementRef<HTMLElement>>('figure');
@@ -43,7 +48,7 @@ export class AhjoomahPeek implements OnDestroy {
             toggleActions: 'play none none reverse',
           },
         });
-        // Peeks only bob, blink and follow the cursor; idle moves and the nudge are hero-only
+        // Peeks only bob; idle moves and the nudge are hero-only
         return animateMascot(frame, { idle: false });
       });
     });

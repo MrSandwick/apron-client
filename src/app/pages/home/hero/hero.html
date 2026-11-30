@@ -11,20 +11,26 @@
          phones, large on the right from md up. Sized by screen height too, so on short phones
          she never runs into the buttons above. The frame clips on the bottom edge only (the negative
          insets leave the top and sides open, so a hop or squash never chops her head). On phones
-         it ends just below her rolling pin, with that edge tucked behind the rooftop wall; from md
+         it ends just below her bowl, with that edge tucked behind the rooftop wall; from md
          up it covers her whole figure and the rooftops hide her lower half. min-h-0 keeps the
          phone frame at its aspect ratio instead of growing to fit her. On phones the tap is her
          main interaction -->
     <button
       type="button"
-      class="pointer-events-auto absolute bottom-[calc(7%_-_6px)] left-1/2 md:bottom-[calc(7%_-_24px)] w-[min(70vw,calc(100svh_-_440px),290px)] -translate-x-1/2 cursor-pointer rounded-t-[40%] md:right-[6%] md:left-auto md:w-[min(40vw,calc(83svh_-_250px),350px)] md:translate-x-0 lg:right-[5%] lg:w-[min(33vw,calc(83svh_-_190px),400px)]"
+      class="pointer-events-auto absolute bottom-[calc(7%_-_6px)] left-1/2 md:bottom-[calc(7%_-_24px)] w-[min(70vw,calc(100svh_-_465px),290px)] -translate-x-1/2 cursor-pointer rounded-t-[40%] md:right-[6%] md:left-auto md:w-[min(40vw,calc(83svh_-_250px),350px)] md:translate-x-0 lg:right-[5%] lg:w-[min(33vw,calc(83svh_-_190px),400px)]"
       aria-label="Say hi to Ahjoomah"
       (click)="tap()"
       data-testid="hero-mascot"
     >
-      <span class="block aspect-[200/202] min-h-0 md:aspect-auto [clip-path:inset(-60%_-20%_0_-20%)]">
+      <span class="block aspect-[200/220] min-h-0 md:aspect-auto [clip-path:inset(-60%_-20%_0_-20%)]">
         <!-- Hidden until the intro reveals her, so she never shows before the city does -->
-        <app-ahjoomah #mascot class="block motion-safe:invisible"[mood]="mood()" [decorative]="true" />
+        <app-ahjoomah
+          #mascot
+          class="block motion-safe:invisible"
+          [mood]="mood()"
+          [decorative]="true"
+          eyesCanOpen
+        />
       </span>
     </button>
   </app-hero-scene>
@@ -49,7 +55,7 @@
       </h1>
 
       <div data-intro="ctas" class="mt-8 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4">
-        <!-- Hovering or focusing Reserve makes Ahjoomah close her eyes happily and squish -->
+        <!-- Hovering or focusing Reserve makes Ahjoomah go wow and squish -->
         <a
           #reserveCta
           routerLink="/reservations"

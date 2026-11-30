@@ -32,14 +32,37 @@
   --color-brand-leaf: #5b9a4b;
   --color-brand-bottle: #2f8f4e;
 
-  /* Mascot palette, mirrored as hex in the public/images SVGs (img tags can't read tokens) */
+  /* Mascot palette; hair is mirrored as hex in the public/images SVGs (img tags can't read tokens) */
   --color-mascot-skin: #fde9cf;
   --color-mascot-hair: #1a1411;
-  --color-mascot-blush: #f2a08a;
   --color-mascot-pin: #d9a066;
+  /* Surprised face: eye whites and glints, the stars in her eyes, blush and mouth */
+  --color-mascot-eye-white: #ffffff;
+  --color-mascot-star: #f8e473;
+  --color-mascot-blush: #f2a7a2;
+  --color-mascot-mouth: #ee7b72;
 
   /* Darker apron red for filled badges/tags so cream text on it clears AA (5.3:1) */
   --color-brand-apron-deep: #b02a24;
+
+  /* Head mark: ink outlines, eyes and rolling pin, face skin and the near-white badge disc */
+  --color-mark-ink: #231f20;
+  --color-mark-skin: #f7ebd8;
+  --color-mark-disc: #fffaf0;
+
+  /* Ahjoomah's white hanbok jacket and its soft fold shade */
+  --color-hanbok-white: #fbf8f1;
+  --color-hanbok-fold: #d8d0c4;
+
+  /* Brand emblem: red disc and white brush disc */
+  --color-emblem-red: #b3242a;
+  --color-emblem-brush: #ffffff;
+
+  /* Bibimbap toppings in her bowl */
+  --color-bap-yolk: #f6c431;
+  --color-bap-carrot: #f08a24;
+  --color-bap-gochu: #d93a2a;
+  --color-bap-greens: #3f9a3a;
 
   /* Day-to-night sky ("Hanok sky", deeper day). The home page scrolls through these in
      order: hero at dawn, sunset inside Four rounds, footer at night */
@@ -75,9 +98,14 @@
   --color-dine-paper-shade: #dcc59c;
   --color-dine-flame: #ffe2a3;
 
-  /* Wood tones for the engraved logo, rolling pin and dish art */
+  /* Wood tones for the dish art and the cart intro scene */
   --color-kitchen-wood: #b5763d;
   --color-kitchen-wood-dark: #7a4a22;
+  /* Engraved board tones, mirrored as hex in public/images/ahjoomah-wood.svg (an img file) */
+  --color-wood-plank: #d39a5a;
+  --color-wood-walnut: #6a3b1c;
+  --color-wood-cut: #2f1a0b;
+  --color-wood-lip: #f0c995;
 
   --font-display: 'Fredoka One', cursive;
   --font-sans: 'Nunito', sans-serif;
@@ -100,6 +128,17 @@
   --animate-mascot-doze: mascot-doze 3s ease-in-out 3;
   --animate-mascot-hop: mascot-hop 450ms var(--ease-spring) 1;
   --animate-mascot-wave: mascot-wave 700ms ease-in-out 3;
+  /* Mascot surprise: eyes pop in, their stars twinkle, then shake lines and bursts flick in */
+  --animate-wow-pop: wow-pop 320ms var(--ease-spring) both;
+  --animate-wow-twinkle: wow-twinkle 800ms ease-in-out 180ms both;
+  --animate-wow-flick: wow-pop 260ms var(--ease-spring) 120ms both;
+  --animate-wow-burst: wow-pop 320ms var(--ease-spring) 260ms both;
+  /* Surprise exit: effects fade first, then the face fades as the eyes shut. All done by 320ms,
+     which the hero waits out before showing the calm face */
+  --animate-wow-fade: wow-fade 180ms ease-in forwards;
+  --animate-wow-face-out: wow-fade 240ms ease-in 80ms forwards;
+  --animate-wow-shut: wow-shut 240ms ease-in-out 80ms forwards;
+  --animate-wow-lid: wow-lid 240ms ease-in-out 80ms forwards;
   /* Cart backdrop eases in from transparent when it mounts after the intro */
   --animate-backdrop-in: backdrop-in 1800ms ease-out both;
   /* Visit: amber ring spreading from the map pin (starts after the pin lands), and the open-now dot */
@@ -222,6 +261,58 @@
     }
     50% {
       transform: rotate(20deg);
+    }
+  }
+
+  @keyframes wow-pop {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes wow-fade {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* The eyeball folds into the lid line (the template sets the origin) */
+  @keyframes wow-shut {
+    to {
+      scale: 1 0.02;
+    }
+  }
+
+  @keyframes wow-lid {
+    to {
+      translate: 0 7px;
+    }
+  }
+
+  @keyframes wow-twinkle {
+    /* Spin open, then two shrinking pulses */
+    0% {
+      scale: 0;
+      rotate: -90deg;
+    }
+    40% {
+      scale: 1.3;
+      rotate: 0deg;
+    }
+    60% {
+      scale: 0.8;
+    }
+    80% {
+      scale: 1.15;
+    }
+    100% {
+      scale: 1;
+      rotate: 0deg;
     }
   }
 

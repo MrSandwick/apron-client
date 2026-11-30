@@ -16,11 +16,12 @@ describe('AhjoomahFace', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  // Default mood is delighted: open smile, hop motion, no sleepy or waving extras
-  it('defaults to delighted with an open smile', async () => {
+  // Default mood is delighted: happy closed arcs, hop motion, no sleepy or waving extras
+  it('defaults to delighted with happy closed eyes', async () => {
     const el = await render();
     expect(el.getAttribute('data-mood')).toBe('delighted');
-    expect(el.querySelector('[data-part="smile"]')).not.toBeNull();
+    expect(el.querySelector('[data-part="eyes-arc"]')).not.toBeNull();
+    expect(el.querySelector('[data-part="pin"]')).not.toBeNull();
     expect(el.querySelector('svg')?.classList.contains('motion-safe:animate-mascot-hop')).toBe(
       true,
     );
@@ -28,23 +29,23 @@ describe('AhjoomahFace', () => {
     expect(el.querySelector('[data-part="hand"]')).toBeNull();
   });
 
-  // Sleepy sets its mood, shows the z marks and the small 'o' mouth, and dozes
+  // Sleepy sets its mood, shows the z marks and drooping eyes, and dozes
   it('renders the sleepy pose', async () => {
     const el = await render('sleepy');
     expect(el.getAttribute('data-mood')).toBe('sleepy');
     expect(el.querySelector('[data-part="zzz"]')).not.toBeNull();
-    expect(el.querySelector('[data-part="mouth-o"]')).not.toBeNull();
+    expect(el.querySelector('[data-part="eyes-sleepy"]')).not.toBeNull();
     expect(el.querySelector('svg')?.classList.contains('motion-safe:animate-mascot-doze')).toBe(
       true,
     );
-    expect(el.querySelector('[data-part="smile"]')).toBeNull();
+    expect(el.querySelector('[data-part="eyes-arc"]')).toBeNull();
   });
 
-  // Waving sets its mood, winks one eye and shows the waving hand
+  // Waving sets its mood, keeps the happy eyes and shows the waving hand
   it('renders the waving pose', async () => {
     const el = await render('waving');
     expect(el.getAttribute('data-mood')).toBe('waving');
-    expect(el.querySelector('[data-part="wink"]')).not.toBeNull();
+    expect(el.querySelector('[data-part="eyes-arc"]')).not.toBeNull();
     const hand = el.querySelector('[data-part="hand"]');
     expect(hand?.classList.contains('motion-safe:animate-mascot-wave')).toBe(true);
     expect(el.querySelector('[data-part="zzz"]')).toBeNull();
@@ -55,11 +56,11 @@ describe('AhjoomahFace', () => {
     const fixture = TestBed.createComponent(AhjoomahFace);
     const el = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
-    expect(el.querySelector('[data-part="smile"]')).not.toBeNull();
+    expect(el.querySelector('[data-part="eyes-arc"]')).not.toBeNull();
 
     fixture.componentRef.setInput('mood', 'sleepy');
     await fixture.whenStable();
-    expect(el.querySelector('[data-part="smile"]')).toBeNull();
+    expect(el.querySelector('[data-part="eyes-arc"]')).toBeNull();
     expect(el.querySelector('[data-part="zzz"]')).not.toBeNull();
   });
 

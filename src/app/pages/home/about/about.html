@@ -3,7 +3,7 @@
   class="world-day bg-linear-to-b from-sky-noon to-sky-afternoon px-6 py-24 sm:py-32"
   data-testid="home-about"
 >
-  <!-- Story row: copy on the left, engraved wood logo on the right (stacked on phones) -->
+  <!-- Story row: copy on the left, engraved wood board on the right (stacked on phones) -->
   <div class="mx-auto grid max-w-[1152px] items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
     <!-- Left column: story copy -->
     <div appReveal>
@@ -43,15 +43,14 @@
       <app-voice-bubble section="about" tone="kitchen" class="mt-8 block max-w-[320px] empty:hidden" />
     </div>
 
-    <!-- Right column: the engraved wood logo as feature art, with the neighbourhood -->
+    <!-- Right column: the round engraved wood board as feature art, with the neighbourhood -->
     <figure appReveal="120" class="relative">
-      <div
-        class="aspect-[4/3] overflow-hidden rounded-[28px] shadow-[0_30px_60px_-30px_rgba(28,36,51,0.55)] ring-1 ring-day-ink/15"
-      >
+      <!-- The board is its own shape, so the shadow follows the circle -->
+      <div class="aspect-square">
         <img
-          src="images/ahjoomah-wood.svg"
-          alt="Ahjoomah's logo engraved into a wooden board"
-          class="size-full object-cover"
+          src="images/ahjoomah-wood.svg?v=2"
+          alt="Ahjoomah's face engraved into a round wooden board"
+          class="size-full object-contain drop-shadow-[0_30px_40px_rgba(28,36,51,0.45)]"
         />
       </div>
       <figcaption class="mt-5 flex flex-wrap items-center justify-center gap-3">
