@@ -7,11 +7,18 @@
       The Table
     </p>
 
-    <!-- Statement: each word fades from dim to full as the section scrolls -->
-    <p class="font-display text-[32px] leading-[1.2] text-day-ink sm:text-[52px] lg:text-[60px]">
-      @for (w of words; track $index) {
-        <span data-word [class.text-brand-apron-deep]="w.accent">{{ w.word }}</span>{{ ' ' }}
-      }
-    </p>
+    <!-- Quote and its source -->
+    <div>
+      <!-- Statement: each word fades from dim to full as the section scrolls -->
+      <p class="font-display text-[26px] leading-[1.25] text-day-ink sm:text-[36px] lg:text-[44px]">
+        @for (w of words; track $index) {
+          <span data-word [class.text-brand-apron-deep]="w.accent">{{ w.word }}</span>{{ ' ' }}
+        }
+      </p>
+      <!-- Source of the quote -->
+      <p class="mt-8 font-sans text-[13px] font-bold tracking-[0.3em] text-day-ink-soft uppercase">
+        UNESCO
+      </p>
+    </div>
   </div>
 </section>

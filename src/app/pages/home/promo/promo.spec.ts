@@ -11,39 +11,38 @@ describe('HomePromo', () => {
     }).compileComponents();
   });
 
-  it('renders the promo heading and price', () => {
+  // The gift card offer: heading, stub value and the key terms
+  it('renders the gift card heading, stub and terms', () => {
     const fixture = TestBed.createComponent(HomePromo);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="home-promo"]')).toBeTruthy();
-    expect(el.querySelector('h2')?.textContent).toContain('Unlimited KBBQ Night');
-    expect(el.textContent).toContain('$35 / person');
+    expect(el.querySelector('h2')?.textContent).toContain('Free $25 Gift Card');
+    expect(el.textContent).toContain('$25 free bonus card');
+    expect(el.textContent).toContain('Nov 13 and Dec 25, 2026');
+    expect(el.textContent).toContain('218 W Cermak Rd');
+    expect(el.textContent).toContain('Max 4 bonus cards');
   });
 
-  it('links "See Full Menu" to /menu and keeps "Claim This Deal" as a placeholder button', () => {
+  // Both CTAs navigate: reservations and the menu
+  it('links the CTAs to /reservations and /menu', () => {
     const fixture = TestBed.createComponent(HomePromo);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-
-    // "See Full Menu" navigates; assert its route.
-    const menuLink = Array.from(el.querySelectorAll('a')).find((a) =>
-      a.textContent?.includes('See Full Menu'),
-    );
-    expect(menuLink?.getAttribute('href')).toBe('/menu');
-
-    // "Claim This Deal" has no destination yet, so it stays a button.
-    const claim = Array.from(el.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Claim This Deal'),
-    );
-    expect(claim).toBeTruthy();
+    const hrefOf = (label: string) =>
+      Array.from(el.querySelectorAll('a'))
+        .find((a) => a.textContent?.includes(label))
+        ?.getAttribute('href');
+    expect(hrefOf('Reserve a Table')).toBe('/reservations');
+    expect(hrefOf('See Full Menu')).toBe('/menu');
   });
 
-  it('uses no emoji in the HOT DEAL badge', () => {
+  it('uses no emoji in the bonus badge', () => {
     const fixture = TestBed.createComponent(HomePromo);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     // Guards the no-emoji rule: the flame is an SVG, not the literal emoji.
-    expect(el.textContent).toContain('HOT');
+    expect(el.textContent).toContain('BONUS GIFT');
     expect(el.textContent).not.toContain('\u{1F525}');
   });
 });

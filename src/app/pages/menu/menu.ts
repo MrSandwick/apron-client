@@ -28,7 +28,6 @@ import { MenuDecor } from './menu-decor';
 import { MenuHeader } from './menu-header';
 import { MenuDish } from './menu.data';
 import { MENU_FILTERS, MenuFilter, filterMenu, isListCategory } from './menu.filters';
-import { formatAmount } from '../../shared/format/price';
 import { MenuService } from './menu.service';
 
 // How long the "Added to cart" confirmation stays up
@@ -139,10 +138,6 @@ export class Menu {
   // Confirmation after adding, cleared by a timer; empty text means no toast
   protected readonly toastText = signal('');
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
-
-  protected readonly cartTotalText = computed(() =>
-    formatAmount(this.cart.totalMinor(), this.cart.currency()),
-  );
 
   constructor() {
     afterNextRender(() => {

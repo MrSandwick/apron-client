@@ -24,8 +24,8 @@ describe('HomeReserve', () => {
     }).compileComponents();
   });
 
-  // Heading is two masked lines with the second in amber, and all four perks render as chips
-  it('renders the heading and all feature bullets', () => {
+  // Heading is two masked lines with the second in amber, and the copy stays short with no perk list
+  it('renders the heading and a short booking line', () => {
     const fixture = TestBed.createComponent(HomeReserve);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -34,16 +34,17 @@ describe('HomeReserve', () => {
     expect(h2?.textContent).toContain('Book your');
     expect(h2?.textContent).toContain('table online');
     expect(h2?.querySelector('.text-brand-amber')?.textContent).toContain('table online');
-    // One list item per entry in the component's features array.
-    expect(el.querySelectorAll('ul > li').length).toBe(4);
-    expect(el.textContent).toContain('Groups of 2 – 30 guests');
+    expect(el.querySelectorAll('ul > li').length).toBe(0);
+    expect(el.textContent).not.toContain('Groups of 2');
   });
 
-  // The existing booking paragraph is kept
-  it('keeps the booking paragraph', () => {
+  // The booking line names what to pick online and that walk-ins are welcome
+  it('keeps a short booking paragraph', () => {
     const fixture = TestBed.createComponent(HomeReserve);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Reservations guaranteed');
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('date, time and party size');
+    expect(text).toContain('Walk-ins are welcome');
   });
 
   // Decorative layers: the 3D canvas is a canvas, not an image, and the soju word is hidden from assistive tech
@@ -63,8 +64,8 @@ describe('HomeReserve', () => {
     expect(word).toBeTruthy();
   });
 
-  // Primary CTA routes to the reservations page; the call CTA is a placeholder button
-  it('links "Reserve a Table" to /reservations and keeps the call CTA as a placeholder', () => {
+  // Primary CTA routes to the reservations page; the call CTA dials the restaurant
+  it('links "Reserve a Table" to /reservations and the call CTA to the phone number', () => {
     const fixture = TestBed.createComponent(HomeReserve);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -75,15 +76,12 @@ describe('HomeReserve', () => {
     expect(reserve?.getAttribute('href')).toBe('/reservations');
     expect(reserve?.classList.contains('btn-primary')).toBe(true);
 
-    // No phone wired yet, so the call CTA stays a button.
-    const call = Array.from(el.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Or call us directly'),
+    // The call CTA is a tel: link to the restaurant
+    const call = Array.from(el.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Or call us directly'),
     );
-    expect(call).toBeTruthy();
+    expect(call?.getAttribute('href')).toBe('tel:+13123262800');
     expect(call?.classList.contains('btn-ghost')).toBe(true);
-    // Marked unavailable until a number exists, but not disabled so it stays focusable
-    expect(call?.getAttribute('aria-disabled')).toBe('true');
-    expect(call?.disabled).toBe(false);
   });
 
   // No canvas until the browser knows the screen width, so SSR never renders the wrong layout

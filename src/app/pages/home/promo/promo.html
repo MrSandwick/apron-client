@@ -1,17 +1,17 @@
 <!-- Afternoon: solid sky so the ticket notches below can match it exactly -->
-<section class="bg-sky-afternoon px-6 py-20 sm:py-28" data-testid="home-promo">
+<section class="bg-sky-afternoon px-6 py-14 sm:py-20" data-testid="home-promo">
   <!-- Wrapper lets Ahjoomah peek over the ticket's top edge without being clipped by it -->
-  <div class="relative mx-auto w-full max-w-[1100px]">
+  <!-- Mascot, bubble and ticket reveal together so she never appears before the card -->
+  <div appReveal class="relative mx-auto w-full max-w-[1100px]">
     <app-ahjoomah-peek class="absolute bottom-full left-10 z-10 w-20 sm:left-14 sm:w-24" />
     <!-- Optional Ahjoomah line, beside her -->
     <app-voice-bubble section="promo" class="absolute bottom-full left-36 mb-2 hidden w-60 sm:block sm:left-44" />
-    <!-- Offer ticket rises in as it scrolls into view: details on the left, price stub on the right -->
+    <!-- Offer ticket: details on the left, price stub on the right -->
     <div
-      appReveal
-      class="relative grid w-full overflow-hidden rounded-[32px] border border-brand-amber/20 bg-brand-surface shadow-[0_40px_80px_-40px_rgba(240,165,0,0.25)] md:grid-cols-[1fr_300px]"
+      class="relative grid w-full overflow-hidden rounded-[32px] bg-brand-surface shadow-[0_40px_80px_-40px_rgba(240,165,0,0.25)] md:grid-cols-[1fr_240px]"
     >
       <!-- Details -->
-      <div class="relative p-8 sm:p-12">
+      <div class="relative p-6 sm:p-8">
         <!-- Amber glow, top-left -->
         <div
           class="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full"
@@ -32,19 +32,24 @@
             </span>
           </div>
 
-          <h2 class="mt-6 font-display text-[40px] leading-[1.05] text-brand-cream sm:text-[56px]">
-            Unlimited KBBQ Night
+          <h2 class="mt-4 font-display text-[32px] leading-[1.05] text-brand-cream sm:text-[40px]">
+            Free $25 Gift Card
           </h2>
 
-          <p class="mt-5 max-w-[520px] font-kr text-[17px] leading-[1.7] text-brand-cream/70">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut
-            labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-            laboris.
+          <p class="mt-3 max-w-[520px] font-kr text-[15px] leading-[1.55] text-brand-cream/70">
+            Buy a $100 gift card in the restaurant between Nov 13 and Dec 25, 2026 and get a $25
+            bonus card free.
           </p>
 
-          <div class="mt-8 flex flex-wrap items-center gap-4">
-            <!-- Placeholder CTA: no destination wired yet -->
-            <button type="button" class="btn-primary">Claim This Deal →</button>
+          <!-- Offer terms, condensed -->
+          <ul class="mt-3 max-w-[520px] list-disc space-y-1 pl-4 font-kr text-[13px] leading-[1.5] text-brand-cream/55">
+            <li>$100 card: use from the next day through Dec 31, 2028. $25 card: Jan 2 to Apr 30, 2027.</li>
+            <li>Dine-in only at 218 W Cermak Rd. Not valid on orders with 50% off daily specials.</li>
+            <li>Max 4 bonus cards per customer. No cash value. Not combinable with other offers or prior purchases.</li>
+          </ul>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a routerLink="/reservations" class="btn-primary">Reserve a Table →</a>
             <a routerLink="/menu" class="btn-ghost">See Full Menu</a>
           </div>
         </div>
@@ -52,8 +57,13 @@
 
       <!-- Price stub, separated by a perforated edge -->
       <div
-        class="relative flex flex-col items-center justify-center gap-1 border-t-2 border-dashed border-brand-amber/25 bg-[linear-gradient(160deg,#2a1d06_0%,#1a1200_100%)] px-8 py-10 text-center md:border-t-0 md:border-l-2"
+        class="relative flex flex-col items-center justify-center gap-1 bg-[linear-gradient(160deg,#2a1d06_0%,#1a1200_100%)] px-6 py-6 text-center"
       >
+        <!-- Perforation: a row of round dots instead of a thin dashed border, so no stray hairlines -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute top-0 left-0 h-2 w-full -translate-y-1/2 bg-[radial-gradient(circle,rgb(240_165_0/0.45)_1.6px,transparent_2.2px)] bg-size-[8px_8px] md:inset-y-0 md:top-auto md:h-full md:w-2 md:-translate-x-1/2 md:translate-y-0"
+        ></span>
         <!-- Ticket notches where the perforation meets the card edge: top and bottom of the stub on
            desktop, both ends of the tear line on phones -->
         <span
@@ -84,20 +94,20 @@
               clip-rule="evenodd"
             />
           </svg>
-          HOT DEAL
+          BONUS GIFT
         </span>
 
-        <p class="font-display text-[88px] leading-none text-brand-amber">
-          <span class="align-top text-[40px]">$</span>35
+        <p class="font-display text-[64px] leading-none text-brand-amber">
+          <span class="align-top text-[28px]">$</span>25
         </p>
         <p class="font-sans text-[14px] font-bold uppercase tracking-[0.2em] text-brand-cream/70">
-          <span class="sr-only">$35 / person</span>
-          <span aria-hidden="true">/ person</span>
+          <span class="sr-only">$25 free bonus card</span>
+          <span aria-hidden="true">Free</span>
         </p>
 
-        <div class="mt-5 w-full border-t border-brand-amber/15 pt-5">
-          <p class="font-display text-[20px] text-brand-cream">Every Fri &amp; Sat</p>
-          <p class="mt-1 font-kr text-[13px] text-brand-muted">All-you-can-eat grill</p>
+        <div class="mt-4 w-full border-t border-brand-amber/15 pt-4">
+          <p class="font-display text-[18px] text-brand-cream">Buy a $100 card</p>
+          <p class="mt-1 font-kr text-[13px] text-brand-muted">Nov 13 – Dec 25, 2026</p>
         </div>
       </div>
     </div>

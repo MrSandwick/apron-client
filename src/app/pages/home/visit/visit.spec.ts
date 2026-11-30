@@ -32,12 +32,15 @@ describe('HomeVisit', () => {
     expect(el.querySelector('[data-testid="home-visit"]')).toBeTruthy();
     const text = el.textContent ?? '';
     expect(text).toContain('Chicago');
-    expect(text).toContain('123 Lorem St');
+    expect(text).toContain('218 W Cermak Rd, Chicago IL 60616');
     expect(text).not.toContain('New York');
     expect(text).not.toContain('Los Angeles');
     expect(el.querySelectorAll('[data-testid="hours-list"] > div').length).toBe(3);
     expect(text).toContain('Mon – Thu');
+    expect(text).toContain('11:00 AM – 9:30 PM');
+    expect(text).toContain('Fri – Sat');
     expect(text).toContain('Sunday');
+    expect(text).toContain('Last call 30 minutes before closing');
   });
 
   // Heading is two masked lines with the second in amber
@@ -52,33 +55,31 @@ describe('HomeVisit', () => {
     expect(el.textContent).not.toContain('The lanterns are lit');
   });
 
-  // No map or phone links yet, so both actions stay buttons sized as 44px tap targets
-  it('keeps Get Directions and Call as placeholder buttons with a full tap target', () => {
+  // Directions open the address in a map and Call dials the restaurant, both with a full tap target
+  it('links Get Directions to a map and Call to the phone number', () => {
     const fixture = TestBed.createComponent(HomeVisit);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const buttons = Array.from(el.querySelectorAll('button'));
-    const directions = buttons.filter((b) => b.textContent?.includes('Get Directions'));
-    const call = buttons.filter((b) => b.textContent?.trim() === 'Call');
-    expect(directions.length).toBe(1);
-    expect(call.length).toBe(1);
-    expect([...directions, ...call].every((b) => b.classList.contains('min-h-11'))).toBe(true);
-    // Flagged as unavailable to assistive tech, but still visible and focusable
-    expect([...directions, ...call].every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(
-      true,
-    );
-    expect([...directions, ...call].some((b) => b.disabled)).toBe(false);
-    expect(directions[0].classList.contains('btn-primary')).toBe(true);
-    expect(call[0].classList.contains('btn-ghost')).toBe(true);
+    const links = Array.from(el.querySelectorAll('a'));
+    const directions = links.find((a) => a.textContent?.includes('Get Directions'));
+    const call = links.find((a) => a.textContent?.includes('Call'));
+    expect(directions?.getAttribute('href')).toContain('218+W+Cermak+Rd');
+    expect(directions?.getAttribute('rel')).toContain('noopener');
+    expect(call?.getAttribute('href')).toBe('tel:+13123262800');
+    expect(call?.textContent).toContain('(312) 326-2800');
+    expect(directions?.classList.contains('min-h-11')).toBe(true);
+    expect(call?.classList.contains('min-h-11')).toBe(true);
+    expect(directions?.classList.contains('btn-primary')).toBe(true);
+    expect(call?.classList.contains('btn-ghost')).toBe(true);
   });
 
-  // No map or phone number in the panel, and the giant word behind the section is decorative
-  it('has no map or phone and keeps a hidden drifting word', () => {
+  // No embedded map, and the giant word behind the section is decorative
+  it('has no embedded map and keeps a hidden drifting word', () => {
     const fixture = TestBed.createComponent(HomeVisit);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[role="img"]')).toBeNull();
-    expect(el.textContent).not.toContain('(000)');
+    expect(el.querySelector('iframe')).toBeNull();
     const drift = el.querySelector('[data-testid="visit-drift"]');
     expect(drift?.getAttribute('aria-hidden')).toBe('true');
     expect(drift?.textContent).toContain('찾아오세요');

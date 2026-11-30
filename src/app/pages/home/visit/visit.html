@@ -1,7 +1,7 @@
 <!-- Evening: the sun is down, so this is where "come tonight" info lives, right before Reserve -->
 <section
   #section
-  class="relative overflow-hidden bg-linear-to-b from-sky-twilight to-sky-evening px-6 pt-32 pb-36"
+  class="relative -mt-px overflow-hidden bg-linear-to-b from-sky-twilight to-sky-evening px-6 pt-32 pb-36"
   data-testid="home-visit"
 >
   <!-- Giant outlined word drifting sideways with scroll, behind everything -->
@@ -53,15 +53,14 @@
         {{ loc.address }}
       </p>
 
-      <!-- Placeholders until real map and phone links exist: aria-disabled says so, yet they stay
-           visible and focusable; both keep a 44px tap target -->
+      <!-- Map and phone links; both keep a 44px tap target -->
       <div
         class="mt-7 flex flex-wrap justify-center gap-3 transition-[opacity,translate] duration-900 ease-print [transition-delay:250ms] armed:translate-y-7 armed:opacity-0"
       >
-        <button type="button" aria-disabled="true" class="btn-primary min-h-11">
+        <a [href]="mapUrl" target="_blank" rel="noopener" class="btn-primary min-h-11">
           Get Directions
-        </button>
-        <button type="button" aria-disabled="true" class="btn-ghost min-h-11">Call</button>
+        </a>
+        <a [href]="phone.href" class="btn-ghost min-h-11">Call {{ phone.label }}</a>
       </div>
     </div>
 
@@ -103,6 +102,11 @@
           </div>
         }
       </dl>
+
+      <!-- Kitchen note -->
+      <p class="mt-8 text-left font-sans text-[13px] font-bold tracking-[0.15em] text-night-text/60 uppercase">
+        Last call 30 minutes before closing
+      </p>
     </div>
   </div>
 </section>

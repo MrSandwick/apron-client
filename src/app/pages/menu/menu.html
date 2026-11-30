@@ -1,7 +1,6 @@
 <!-- Dusk sky: golden hour under the header, sunset through the menu, twilight by the footer -->
 <main
-  class="overflow-x-clip bg-linear-to-b from-sky-golden via-sky-sunset via-40% to-sky-twilight"
-  [class]="cart.count() > 0 ? 'pb-44 sm:pb-48' : 'pb-24 sm:pb-32'"
+  class="overflow-x-clip bg-linear-to-b from-sky-golden via-sky-sunset via-40% to-sky-twilight pb-24 sm:pb-32"
   data-testid="menu-page"
 >
   <!-- Golden header with the sun, clouds, title and seal -->
@@ -286,22 +285,4 @@
       </p>
     }
   </div>
-
-  <!-- Slim cart bar, only once something is in the cart -->
-  @if (cart.count() > 0) {
-    <div
-      class="fixed inset-x-0 bottom-0 z-40 border-t border-day-ink/10 bg-dusk-card text-day-ink"
-      data-testid="menu-cart-bar"
-    >
-      <div class="mx-auto flex max-w-[1152px] items-center justify-between gap-4 px-6 py-3">
-        <p class="font-sans text-[16px] font-bold">
-          {{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}
-          <span aria-hidden="true">|</span> {{ cartTotalText() }}
-        </p>
-        <a routerLink="/cart" class="btn-primary min-h-11 px-6 py-2 focus-visible:outline-day-ink"
-          >View cart</a
-        >
-      </div>
-    </div>
-  }
 </main>

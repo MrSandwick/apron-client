@@ -53,7 +53,7 @@
     ></div>
   </div>
 
-  <!-- Booking copy, feature list, and CTAs -->
+  <!-- Booking copy and CTAs -->
   <div class="relative mx-auto max-w-[1152px] px-6 py-24 sm:py-36">
     <!-- Everything inside reveals from one trigger as the block scrolls into view -->
     <div appInView class="flex max-w-[560px] flex-col gap-7">
@@ -85,42 +85,18 @@
         <p
           class="mt-6 font-sans text-[18px] leading-[1.7] font-bold text-brand-cream/80 transition-[opacity,translate] duration-900 ease-print [transition-delay:200ms] armed:translate-y-7 armed:opacity-0"
         >
-          Walk-ins welcome. Reservations guaranteed. Head to our dedicated booking page to choose
-          your date, time, and party size — takes less than two minutes.
+          Pick your date, time and party size online. Walk-ins are welcome too.
         </p>
         <!-- Optional Ahjoomah line -->
         <app-voice-bubble section="reserve" class="mt-6 block max-w-[320px] empty:hidden" />
       </div>
 
-      <!-- Perks as glassy chips that stagger in -->
-      <ul class="grid gap-3 sm:grid-cols-2">
-        @for (feature of features; track feature; let i = $index) {
-          <li
-            class="flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/5 px-4 py-[13px] font-sans text-[15px] font-bold text-brand-cream/90 backdrop-blur-[6px] transition-[opacity,translate] duration-900 ease-print armed:translate-y-7 armed:opacity-0"
-            [style.transition-delay.ms]="260 + i * 60"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="3"
-              aria-hidden="true"
-              class="size-6 shrink-0 rounded-full bg-brand-amber/15 p-[5px] text-brand-amber"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-            </svg>
-            {{ feature }}
-          </li>
-        }
-      </ul>
-
-      <!-- Reserve is the real route; the call button is a placeholder (aria-disabled, still visible and
-           focusable) until a phone number exists -->
+      <!-- Reserve is the real route; the call link dials the restaurant -->
       <div
         class="flex flex-wrap items-center gap-3.5 transition-[opacity,translate] duration-900 ease-print [transition-delay:500ms] armed:translate-y-7 armed:opacity-0"
       >
         <a routerLink="/reservations" class="btn-primary">Reserve a Table →</a>
-        <button type="button" aria-disabled="true" class="btn-ghost">
+        <a href="tel:+13123262800" class="btn-ghost">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -136,7 +112,7 @@
             />
           </svg>
           Or call us directly
-        </button>
+        </a>
       </div>
     </div>
   </div>

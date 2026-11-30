@@ -4,7 +4,7 @@ import { Reveal } from '../../../shared/reveal';
 import { AhjoomahPeek } from '../../../shared/ahjoomah/ahjoomah-peek';
 import { VoiceBubble } from '../../../shared/voice-bubble/voice-bubble';
 
-// Home promo: the limited-time "Unlimited KBBQ Night" offer card.
+// Home promo: the limited-time "Free $25 Gift Card" offer card.
 @Component({
   selector: 'app-home-promo',
   imports: [RouterLink, Reveal, AhjoomahPeek, VoiceBubble],
