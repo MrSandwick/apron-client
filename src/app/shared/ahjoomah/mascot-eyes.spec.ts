@@ -164,6 +164,20 @@ describe('mascot eyes', () => {
     expect(isOpen()).toBe(true);
   });
 
+  // The blush arrives with the eyes, stays through blinks and leaves with them
+  it('shows the blush while open', () => {
+    const opacity = () => find('open-face').getAttribute('opacity');
+    start();
+    advance(3.6);
+    for (let i = 0; i < 40; i++) {
+      advance(0.05);
+      expect(opacity()).toBe('1.000');
+    }
+    advance(1);
+    expect(isOpen()).toBe(false);
+    expect(opacity()).toBeNull();
+  });
+
   // Touch screens get a look to each side instead of following a pointer
   it('glances left and right without a mouse', () => {
     const add = vi.spyOn(window, 'addEventListener');

@@ -56,6 +56,8 @@ function findEyes(root: HTMLElement) {
     balls: parts('eyeball'),
     lids: parts('lid'),
     irises: parts('iris'),
+    // Blush shown with the open eyes
+    faces: parts('open-face'),
   };
 }
 
@@ -67,8 +69,8 @@ export function createEyeRoutine(
   playback: Playback,
   greet: () => boolean = () => true,
 ): EyeRoutine {
-  // Lid openness (0 shut to 1 open) and iris offset
-  const pose = { lid: 0, x: 0, y: 0 };
+  // Lid openness (0 shut to 1 open), blush opacity (blinks leave it alone) and iris offset
+  const pose = { lid: 0, face: 0, x: 0, y: 0 };
   const pointer = { x: 0, y: 0 };
   let aim = { x: 0, y: 0 };
   // Set from the moment she opens until her eyes are closed again
@@ -95,6 +97,7 @@ export function createEyeRoutine(
     eyes.balls.forEach((el) => el.setAttribute('transform', fold));
     eyes.lids.forEach((el) => el.setAttribute('transform', drop));
     eyes.irises.forEach((el) => el.setAttribute('transform', look));
+    eyes.faces.forEach((el) => el.setAttribute('opacity', pose.face.toFixed(3)));
   }
 
   function schedule(secs: number): void {
@@ -111,7 +114,7 @@ export function createEyeRoutine(
       return;
     }
     const mouse = window.matchMedia('(pointer: fine)').matches;
-    Object.assign(pose, { lid: 0, x: 0, y: 0 });
+    Object.assign(pose, { lid: 0, face: 0, x: 0, y: 0 });
     aim = { x: 0, y: 0 };
     movedAt = tickedAt = 0;
     greeted = false;
@@ -132,7 +135,7 @@ export function createEyeRoutine(
     // An empty tween holds the timeline open until the cap
     timeline
       .to({}, { duration: OPEN_MAX }, 0)
-      .to(pose, { lid: 1, duration: 0.26, ease: 'power2.out' }, 0);
+      .to(pose, { lid: 1, face: 1, duration: 0.26, ease: 'power2.out' }, 0);
     const blink = { lid: 0, duration: BLINK_HALF, ease: 'power1.inOut', yoyo: true, repeat: 1 };
     const nextBlink = () => gsap.utils.random(BLINK_MIN, BLINK_MAX);
     // A fresh copy each time, since GSAP writes into the vars it is given
@@ -193,18 +196,18 @@ export function createEyeRoutine(
   function close(): void {
     if (!session) return;
     endSession();
-    step = playback.track(
-      gsap.to(pose, {
-        lid: 0,
-        duration: 0.2,
-        ease: 'power2.in',
-        onUpdate: apply,
-        onComplete: () => {
-          reset();
-          schedule(gap());
-        },
-      }),
-    );
+    const closing = gsap.timeline({
+      onUpdate: apply,
+      onComplete: () => {
+        reset();
+        schedule(gap());
+      },
+    });
+    // The blush leaves just before the lids meet, as in the wow exit
+    closing
+      .to(pose, { lid: 0, duration: 0.2, ease: 'power2.in' }, 0)
+      .to(pose, { face: 0, duration: 0.12, ease: 'power1.in' }, 0);
+    step = playback.track(closing);
   }
 
   // Back to the template's own closed eyes
@@ -213,6 +216,7 @@ export function createEyeRoutine(
     eyes.open.style.visibility = '';
     if (eyes.closed) eyes.closed.style.visibility = '';
     [...eyes.balls, ...eyes.lids, ...eyes.irises].forEach((el) => el.removeAttribute('transform'));
+    eyes.faces.forEach((el) => el.removeAttribute('opacity'));
     eyes = undefined;
   }
 

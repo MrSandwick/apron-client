@@ -99,6 +99,8 @@ describe('Ahjoomah', () => {
     }
     // Stars stay exclusive to the wow face
     expect(el.querySelector('[data-part="eye-star"]')).toBeNull();
+    // The blush pair comes along with the open eyes
+    expect(openEyes()?.querySelectorAll('[data-part="open-face"] ellipse').length).toBe(2);
 
     fixture.componentRef.setInput('mood', 'wow');
     await fixture.whenStable();

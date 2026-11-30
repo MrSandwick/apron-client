@@ -334,6 +334,11 @@ const OPEN_EYES = [
                   <svg:path [attr.d]="eye.lashes" stroke-width="1.8" />
                 </svg:g>
               }
+              <!-- The wow face's blush, faded in and out by motion code -->
+              <svg:g class="fill-mascot-blush" data-part="open-face">
+                <svg:ellipse cx="76.3" cy="103" rx="4.7" ry="2.3" />
+                <svg:ellipse cx="124" cy="102.6" rx="4.7" ry="2.3" />
+              </svg:g>
             </svg:g>
           }
         }
