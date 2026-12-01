@@ -3,7 +3,8 @@ name: Pages
 # Builds the static site and publishes it to GitHub Pages
 on:
   push:
-    branches: [main]
+    # The mockup deploys from its own branch so main stays untouched; add main back to publish from it
+    branches: [feature/github-pages]
   # Manual run from the Actions tab
   workflow_dispatch:
 
