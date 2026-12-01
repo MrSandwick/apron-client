@@ -22,6 +22,21 @@ export interface CateringItem {
   readonly prices: readonly CateringPrice[];
 }
 
+// Foil pan illustrations: one per price section, plus a lidded pan stack for the hero
+export const PAN_KINDS = [
+  'appetizers',
+  'rice',
+  'soups',
+  'meat',
+  'bibimbap',
+  'noodles',
+  'banchan',
+  'kimchi',
+  'stack',
+] as const;
+
+export type PanKind = (typeof PAN_KINDS)[number];
+
 export interface CateringSection {
   // Fragment id the section nav links to
   readonly id: string;
@@ -30,14 +45,25 @@ export interface CateringSection {
   readonly kr: string;
   // What a price buys in this section
   readonly unit: string;
+  // Pan illustration beside the heading
+  readonly art: PanKind;
   readonly items: readonly CateringItem[];
 }
 
 export interface DeliveryFee {
   readonly id: string;
   readonly range: string;
+  // Distance band in miles, drawn to scale by the delivery diagram
+  readonly fromMiles: number;
+  readonly toMiles: number;
   // US cents
   readonly minor: number;
+}
+
+export interface CateringStep {
+  readonly id: 'choose' | 'notice' | 'hot';
+  readonly title: string;
+  readonly body: string;
 }
 
 export const CATERING_SECTIONS: readonly CateringSection[] = [
@@ -46,6 +72,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Appetizers',
     kr: '애피타이저',
     unit: 'Per 4.25 quart pan, serves about 8 to 9',
+    art: 'appetizers',
     items: [
       { id: 'kimchi-pancake', name: 'Kimchi pancake', prices: [{ minor: 7000 }] },
       { id: 'seafood-pancake', name: 'Seafood pancake', prices: [{ minor: 8000 }] },
@@ -97,6 +124,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Rice dishes',
     kr: '밥',
     unit: 'Per 4.25 quart pan',
+    art: 'rice',
     items: [
       { id: 'steamed-rice', name: 'Steamed rice', prices: [{ minor: 2000 }] },
       {
@@ -118,6 +146,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Soups and stews',
     kr: '찌개',
     unit: 'Per gallon',
+    art: 'soups',
     items: [
       {
         id: 'boodae-jungol',
@@ -147,6 +176,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Meat',
     kr: '고기',
     unit: 'Per 4.25 quart pan',
+    art: 'meat',
     items: [
       { id: 'chicken-bulgogi', name: 'Chicken bulgogi', prices: [{ minor: 10000 }] },
       { id: 'pork-bulgogi', name: 'Pork bulgogi (doeji bulgogi)', prices: [{ minor: 10000 }] },
@@ -188,6 +218,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Bibimbap',
     kr: '비빔밥',
     unit: 'Full 8.5 quart tray serves about 18',
+    art: 'bibimbap',
     items: [
       {
         id: 'bibimbap',
@@ -207,6 +238,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Noodles',
     kr: '면',
     unit: 'Per 4.25 quart pan',
+    art: 'noodles',
     items: [
       {
         id: 'japchae',
@@ -222,6 +254,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Banchan',
     kr: '반찬',
     unit: 'Korean side dishes',
+    art: 'banchan',
     items: [
       {
         id: 'banchan',
@@ -247,6 +280,7 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
     title: 'Kimchi',
     kr: '김치',
     unit: 'Fermented spicy cabbage',
+    art: 'kimchi',
     items: [
       {
         id: 'kimchi',
@@ -263,10 +297,10 @@ export const CATERING_SECTIONS: readonly CateringSection[] = [
 
 // Each fee is charged on top of a percentage of the order value
 export const DELIVERY_FEES: readonly DeliveryFee[] = [
-  { id: 'd0-5', range: '0 to 5 miles', minor: 2000 },
-  { id: 'd5-10', range: '5 to 10 miles', minor: 3000 },
-  { id: 'd10-20', range: '10 to 20 miles', minor: 5000 },
-  { id: 'd20-30', range: '20 to 30 miles', minor: 8000 },
+  { id: 'd0-5', range: '0 to 5 miles', fromMiles: 0, toMiles: 5, minor: 2000 },
+  { id: 'd5-10', range: '5 to 10 miles', fromMiles: 5, toMiles: 10, minor: 3000 },
+  { id: 'd10-20', range: '10 to 20 miles', fromMiles: 10, toMiles: 20, minor: 5000 },
+  { id: 'd20-30', range: '20 to 30 miles', fromMiles: 20, toMiles: 30, minor: 8000 },
 ];
 
 export const DELIVERY_PERCENT = 5;
@@ -285,15 +319,40 @@ export const FREE_OF_CHARGE = 'Serving and tableware: plates, napkins and the re
 
 export const NOTICE_COPY = `Order at least ${NOTICE.standardHours} hours ahead, or ${NOTICE.largeOrderHours} hours for orders of ${formatAmount(NOTICE.largeOrderMinor, 'USD')} or more.`;
 
+// Shown by the steps and the info card
+export const KEPT_HOT =
+  'Food travels in thermal insulated catering cases that keep it hot for a long time.';
+
+// How catering works, in order
+export const CATERING_STEPS: readonly CateringStep[] = [
+  {
+    id: 'choose',
+    title: 'Pick your pans',
+    body: 'Choose dishes by the pan, gallon or tray from the lists below.',
+  },
+  {
+    id: 'notice',
+    title: 'Give us notice',
+    body: `At least ${NOTICE.standardHours} hours ahead, or ${NOTICE.largeOrderHours} hours for orders of ${formatAmount(NOTICE.largeOrderMinor, 'USD')} or more.`,
+  },
+  {
+    id: 'hot',
+    title: 'Pickup or delivery, kept hot',
+    body: KEPT_HOT,
+  },
+];
+
 const EMAIL = 'ahjoomahchicago@gmail.com';
 
-// Prompts pre-filled into the inquiry email
-const MAIL_BODY = [
-  'Event date and time:',
-  'Number of guests:',
-  'Pickup or delivery (address):',
-  'Dishes and number of pans:',
-].join('\r\n');
+// What to tell us: listed beside the contact links and pre-filled into the inquiry email
+export const MAIL_PROMPTS = [
+  'Event date and time',
+  'Number of guests',
+  'Pickup or delivery (address)',
+  'Dishes and number of pans',
+] as const;
+
+const MAIL_BODY = MAIL_PROMPTS.map((prompt) => `${prompt}:`).join('\r\n');
 
 export const CATERING_CONTACT = {
   phoneLabel: '(312) 326-2800',

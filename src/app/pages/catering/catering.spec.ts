@@ -2,7 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { formatAmount } from '../../shared/format/price';
 import { CateringPage } from './catering';
-import { CATERING_SECTIONS, DELIVERY_FEES, FREE_OF_CHARGE } from './catering.data';
+import {
+  CATERING_CONTACT,
+  CATERING_SECTIONS,
+  CATERING_STEPS,
+  DELIVERY_FEES,
+  FREE_OF_CHARGE,
+  MAIL_PROMPTS,
+  PAN_KINDS,
+} from './catering.data';
 
 // Collapses template whitespace so assertions read like the page
 function textOf(el: Element | null | undefined): string {
@@ -157,6 +165,71 @@ describe('CateringPage', () => {
     expect(text).not.toContain('\u{1F525}');
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
   });
+
+  // The pictures are decoration: assistive tech gets the text and the table instead
+  it('hides every illustration from assistive tech', async () => {
+    const el = await mount();
+    for (const selector of [
+      '[data-testid="catering-scene"]',
+      'app-pan-art',
+      '[data-testid="catering-route"]',
+      '[data-testid="catering-pan-sizes"]',
+      'app-lantern-string',
+    ]) {
+      const art = Array.from(el.querySelectorAll(selector));
+      expect(art.length).toBeGreaterThan(0);
+      art.forEach((root) => expect(root.getAttribute('aria-hidden')).toBe('true'));
+    }
+  });
+
+  // Each price list is announced by its own pan
+  it('draws the matching pan for each section', async () => {
+    const el = await mount();
+    const kinds = Array.from(el.querySelectorAll('[data-testid="catering-section"]'), (section) =>
+      section.querySelector('app-pan-art svg')?.getAttribute('data-kind'),
+    );
+    expect(kinds).toEqual(CATERING_SECTIONS.map((s) => s.art));
+  });
+
+  // Screen readers switch to Korean for the seal, the nav pills and the section headings
+  it('marks every Korean label', async () => {
+    const el = await mount();
+    const seal = el.querySelector('[data-testid="catering-header"] span[lang="ko"]');
+    expect(textOf(seal)).toBe('케이터링');
+    for (const selector of [
+      '[data-testid="catering-nav"] a span[lang="ko"]',
+      '[data-testid="catering-section"] h2 span[lang="ko"]',
+    ]) {
+      const labels = Array.from(el.querySelectorAll(selector), (span) => textOf(span));
+      expect(labels).toEqual(CATERING_SECTIONS.map((s) => s.kr));
+    }
+  });
+
+  // Prerendered and reduced-motion visitors see everything: nothing is armed or paused
+  it('shows the finished page by default', async () => {
+    const el = await mount();
+    expect(el.querySelector('[data-state]')).toBeNull();
+    const prices = Array.from(el.querySelectorAll('data'));
+    expect(prices.length).toBe(
+      CATERING_SECTIONS.flatMap((s) => s.items).flatMap((i) => i.prices).length,
+    );
+    prices.forEach((price) => {
+      expect(price.classList.contains('opacity-0')).toBe(false);
+      expect(price.closest('.opacity-0, .invisible, .hidden, [hidden]')).toBeNull();
+    });
+  });
+
+  // The three steps sit between the header and the lists, with both lead times
+  it('explains how catering works in three steps', async () => {
+    const el = await mount();
+    const steps = Array.from(el.querySelectorAll('[data-testid="catering-steps"] ol > li'));
+    expect(steps.map((step) => textOf(step.querySelector('h3')))).toEqual(
+      CATERING_STEPS.map((step) => step.title),
+    );
+    expect(steps.length).toBe(3);
+    expect(textOf(steps[1])).toContain('48 hours');
+    expect(textOf(steps[1])).toContain('72 hours');
+  });
 });
 
 describe('catering data', () => {
@@ -184,5 +257,30 @@ describe('catering data', () => {
   // Japchae is sold without meat here
   it('marks the japchae as meat free', () => {
     expect(items.find((i) => i.id === 'japchae')?.note).toBe('No meat');
+  });
+
+  // The road diagram is drawn from the miles, so they must agree with the printed ranges
+  it('has contiguous delivery bands from 0 to 30 miles', () => {
+    expect(DELIVERY_FEES[0].fromMiles).toBe(0);
+    expect(DELIVERY_FEES[DELIVERY_FEES.length - 1].toMiles).toBe(30);
+    DELIVERY_FEES.forEach((fee, i) => {
+      expect(fee.toMiles).toBeGreaterThan(fee.fromMiles);
+      expect(fee.range).toBe(`${fee.fromMiles} to ${fee.toMiles} miles`);
+      if (i > 0) expect(fee.fromMiles).toBe(DELIVERY_FEES[i - 1].toMiles);
+    });
+  });
+
+  // The inquiry email asks for exactly what the page lists
+  it('builds the email body from the prompts', () => {
+    const body = new URL(CATERING_CONTACT.mailtoHref).searchParams.get('body');
+    expect(body).toBe(MAIL_PROMPTS.map((prompt) => `${prompt}:`).join('\r\n'));
+    expect(body).toContain('Number of guests:');
+  });
+
+  // Every section names a pan that can be drawn
+  it('gives every section a known pan kind', () => {
+    for (const section of CATERING_SECTIONS) {
+      expect(PAN_KINDS).toContain(section.art);
+    }
   });
 });

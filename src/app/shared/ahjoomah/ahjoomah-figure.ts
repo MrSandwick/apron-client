@@ -25,6 +25,17 @@ const OPEN_EYES = [
   },
 ];
 
+// Her left hand as it cups the bowl; the right is its mirror image
+const HAND =
+  'M77.3 173.7C71.4 173.4 66.2 177.5 64.6 183.6C63.6 187.5 64.1 192.2 65.9 194C67.4 194.7 68.6 192.6 69.1 189.1C68.6 193.8 69.4 199.9 71.7 203.6C74.4 207.2 79.4 207.9 81.4 204C82.7 201.1 82 198.5 81.7 196.9C77.6 192.2 74.9 186.9 74.7 182.2C74.7 178.1 75.6 175.2 77.3 173.7Z';
+
+// The two cuffs sit a little right of her middle and both lean the same way. The bowl is
+// centred between them (4.5 units right) and each hand is slanted to follow its cuff, so both
+// tuck into their sleeves by the same amount
+const BOWL_SHIFT = 'translate(4.5 0)';
+const LEFT_HAND_FIT = 'matrix(1 0 -0.13 1 29.2 0)';
+const RIGHT_HAND_FIT = 'matrix(-1 0 -0.13 1 233.2 0)';
+
 // Ahjoomah in her hanbok, offering a bowl of bibimbap: an SVG fragment drawn in 200x260 units
 // with no ground shadow, so both the mascot and the brand emblem can place it. It sits on a
 // <g> inside the host's svg, so every element carries the svg: prefix. It uses no ids, clips
@@ -128,8 +139,13 @@ const OPEN_EYES = [
 
       <!-- Inner group so offers and bonks can lift the bowl without fighting the bob on arms -->
       <svg:g data-part="hands">
+        <!-- Her hands, drawn first so the bowl rests over them -->
+        <svg:g class="fill-mark-skin stroke-mark-ink" stroke-width="2" stroke-linejoin="round">
+          <svg:path [attr.d]="hand" [attr.transform]="leftHandFit" data-testid="hand-left" />
+          <svg:path [attr.d]="hand" [attr.transform]="rightHandFit" data-testid="hand-right" />
+        </svg:g>
         <!-- Bibimbap bowl seen from above, toppings in wedges -->
-        <svg:g data-part="plate">
+        <svg:g data-part="plate" [attr.transform]="bowlShift">
           <svg:ellipse
             cx="102"
             cy="183"
@@ -157,13 +173,6 @@ const OPEN_EYES = [
             stroke-linecap="round"
           />
         </svg:g>
-        <!-- Hands cupping the rim -->
-        <svg:path
-          d="M77.3 173.7C71.4 173.4 66.2 177.5 64.6 183.6C63.6 187.5 64.1 192.2 65.9 194C67.4 194.7 68.6 192.6 69.1 189.1C68.6 193.8 69.4 199.9 71.7 203.6C74.4 207.2 79.4 207.9 81.4 204C82.7 201.1 82 198.5 81.7 196.9C77.6 192.2 74.9 186.9 74.7 182.2C74.7 178.1 75.6 175.2 77.3 173.7ZM132.1 172.8C136.8 171.7 139.9 175.4 141.2 180.1C141.9 183.2 143.1 186.9 141.2 186L139.1 185.2C137.6 187.2 137.7 190.7 138.2 194C139.1 198.7 137.9 201.6 135.3 201.6C132.1 201.6 128.8 199.3 126.6 194.6C129.7 189.3 132.1 181.1 132.1 172.8Z"
-          class="fill-mark-skin stroke-mark-ink"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
       </svg:g>
     </svg:g>
 
@@ -422,6 +431,10 @@ export class AhjoomahFigure {
   // Adds the hidden open eyes for motion code to reveal; the emblem and peeks leave it off
   readonly eyesCanOpen = input(false);
   protected readonly openEyes = OPEN_EYES;
+  protected readonly hand = HAND;
+  protected readonly bowlShift = BOWL_SHIFT;
+  protected readonly leftHandFit = LEFT_HAND_FIT;
+  protected readonly rightHandFit = RIGHT_HAND_FIT;
   // True while the wow face plays its closing animation
   protected readonly leaving = computed(() => this.mood() === 'wow-out');
 }

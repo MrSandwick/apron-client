@@ -1,0 +1,121 @@
+<!-- Sits on the solid twilight end of the sky, so the ticket notches match it exactly -->
+<section
+  appOnScreen
+  aria-labelledby="catering-contact-title"
+  class="relative mt-16"
+  data-testid="catering-contact"
+>
+  <!-- Lanterns strung behind the ticket, running past both screen edges -->
+  <app-lantern-string [count]="4" class="absolute inset-x-0 top-0 h-20 text-night-text/40" />
+
+  <div class="mx-auto max-w-[1100px] px-6 pt-40">
+    <!-- Mascot, pan and ticket reveal together so she never appears before the card -->
+    <div appReveal class="relative">
+      <app-ahjoomah-peek class="absolute bottom-full left-8 z-10 w-20 sm:left-14 sm:w-24" />
+      <!-- A steaming tray set on the ticket's edge -->
+      <app-pan-art
+        kind="bibimbap"
+        class="pointer-events-none absolute right-8 bottom-[calc(100%-5px)] z-10 w-20 sm:right-14 sm:w-28"
+      />
+
+      <!-- Order ticket; world-day switches the focus ring to ink -->
+      <div
+        class="world-day relative grid overflow-hidden rounded-[32px] shadow-[0_40px_80px_-40px_rgba(244,194,107,0.35)] md:grid-cols-[1fr_260px]"
+      >
+        <!-- Details and the checklist -->
+        <div class="bg-dusk-card p-6 sm:p-8">
+          <p class="eyebrow text-day-accent">Catering order</p>
+          <h2
+            id="catering-contact-title"
+            class="mt-3 font-display text-[32px] leading-tight text-day-ink sm:text-[40px]"
+          >
+            Ready to order?
+          </h2>
+          <p class="mt-3 font-sans text-[17px] leading-relaxed text-day-ink">
+            Call or email us with your date, headcount and dishes.
+          </p>
+          <p id="catering-prompts-title" class="mt-5 font-sans text-[15px] font-bold text-day-ink">
+            What to tell us
+          </p>
+          <ul aria-labelledby="catering-prompts-title" class="mt-3 grid gap-3 sm:grid-cols-2">
+            @for (prompt of prompts; track prompt) {
+              <li class="flex items-start gap-2.5 font-sans text-[15px] text-day-ink-soft">
+                <!-- Ticked box -->
+                <svg
+                  viewBox="0 0 20 20"
+                  aria-hidden="true"
+                  class="mt-0.5 size-5 shrink-0 fill-none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect
+                    x="2"
+                    y="3"
+                    width="14"
+                    height="14"
+                    rx="3"
+                    class="fill-hanbok-white stroke-day-ink"
+                    stroke-width="1.8"
+                  />
+                  <path d="M6 10l3 3.5L17.5 4" class="stroke-day-accent" stroke-width="2.5" />
+                </svg>
+                {{ prompt }}
+              </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Contact stub, separated by a perforated edge -->
+        <div class="relative flex flex-col items-center justify-center gap-3 bg-sun px-6 py-8">
+          <!-- Perforation: round dots across the top on phones, down the left side from md -->
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-0 left-0 h-2 w-full -translate-y-1/2 bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-day-ink)_30%,transparent)_1.6px,transparent_2.2px)] bg-size-[8px_8px] md:inset-y-0 md:top-auto md:h-full md:w-2 md:-translate-x-1/2 md:translate-y-0"
+          ></span>
+          <!-- Notches at both ends of the tear line -->
+          <span
+            aria-hidden="true"
+            class="absolute top-0 left-0 size-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-twilight"
+          ></span>
+          <span
+            aria-hidden="true"
+            class="absolute top-0 right-0 size-8 translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-twilight md:hidden"
+          ></span>
+          <span
+            aria-hidden="true"
+            class="absolute bottom-0 left-0 size-8 -translate-x-1/2 translate-y-1/2 rounded-full bg-sky-twilight max-md:hidden"
+          ></span>
+
+          <!-- Ringing phone -->
+          <svg viewBox="0 0 64 64" aria-hidden="true" class="mb-2 size-16">
+            <circle cx="32" cy="32" r="30" class="fill-dusk-card stroke-day-ink" stroke-width="2" />
+            <path
+              d="M20 17q-4 2-3 8q2 9 9 16t16 9q6 1 8-3l1-4q0-2-2-3l-8-3q-2-.5-3 1l-2 3q-9-4-13-13l3-2q1.500-1 1-3l-3-8q-1-2-3-2Z"
+              class="fill-brand-apron-deep stroke-day-ink"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M37 20q6 1 7 7M39 13q11 2 13 13"
+              class="fill-none stroke-day-ink"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+          </svg>
+          <a
+            [href]="contact.phoneHref"
+            class="inline-flex min-h-11 w-full max-w-[320px] items-center justify-center rounded-full bg-day-ink px-5 py-2.5 font-sans text-[15px] font-bold whitespace-nowrap text-brand-cream transition-colors hover:bg-day-ink-soft"
+          >
+            Call {{ contact.phoneLabel }}
+          </a>
+          <a
+            [href]="contact.mailtoHref"
+            class="inline-flex min-h-11 w-full max-w-[320px] items-center justify-center rounded-full px-5 py-2.5 font-sans text-[15px] font-bold text-day-ink ring-1 ring-day-ink transition-colors hover:bg-brand-cream"
+          >
+            Email us
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
