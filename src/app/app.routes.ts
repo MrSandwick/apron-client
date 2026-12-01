@@ -12,6 +12,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/menu/menu').then((m) => m.Menu),
   },
   {
+    path: 'catering',
+    title: "Catering | Ahjoomah's",
+    loadComponent: () => import('./pages/catering/catering').then((m) => m.CateringPage),
+  },
+  {
     path: 'cart',
     title: "Your cart | Ahjoomah's",
     loadComponent: () => import('./pages/cart/cart').then((m) => m.CartPage),

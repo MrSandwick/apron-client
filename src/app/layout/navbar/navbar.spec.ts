@@ -27,10 +27,11 @@ describe('Navbar', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain("Ahjoomah's");
-    // Home, menu, reserve, and cart are all reachable from the nav.
+    // Home, menu, catering, reserve, and cart are all reachable from the nav.
     const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/home');
     expect(hrefs).toContain('/menu');
+    expect(hrefs).toContain('/catering');
     expect(hrefs).toContain('/reservations');
     expect(hrefs).toContain('/cart');
     expect(hrefs).not.toContain('/order');
@@ -215,6 +216,7 @@ describe('Navbar', () => {
     const hrefs = Array.from(panel!.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/home');
     expect(hrefs).toContain('/menu');
+    expect(hrefs).toContain('/catering');
     expect(hrefs).toContain('/reservations');
   });
 

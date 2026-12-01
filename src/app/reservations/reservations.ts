@@ -373,6 +373,8 @@ export class ReservationsPage {
       relativeTo: this.route,
       queryParams: { [ID_PARAM]: id },
       queryParamsHandling: 'merge',
+      // Same page: the booking steps manage their own scroll position
+      scroll: 'manual',
     });
   }
 }

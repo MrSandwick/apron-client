@@ -381,6 +381,8 @@ export class Menu {
       queryParams: { item: dish.id },
       queryParamsHandling: 'merge',
       preserveFragment: true,
+      // Same page: keep the visitor's place in the list
+      scroll: 'manual',
     });
   }
 
@@ -397,6 +399,7 @@ export class Menu {
       queryParamsHandling: 'merge',
       preserveFragment: true,
       replaceUrl: true,
+      scroll: 'manual',
     });
   }
 

@@ -26,6 +26,13 @@
       >
         Menu
       </a>
+      <a
+        routerLink="/catering"
+        routerLinkActive="text-brand-amber!"
+        class="font-sans text-[14px] text-brand-cream/65 transition-colors hover:text-brand-cream"
+      >
+        Catering
+      </a>
     </nav>
 
     <!-- Actions: reservation CTA (desktop), cart (always), and the mobile menu toggle -->
@@ -128,6 +135,14 @@
           class="py-3 font-sans text-[15px] text-brand-cream/75 transition-colors hover:text-brand-cream"
         >
           Menu
+        </a>
+        <a
+          routerLink="/catering"
+          routerLinkActive="text-brand-amber!"
+          (click)="closeMenu()"
+          class="py-3 font-sans text-[15px] text-brand-cream/75 transition-colors hover:text-brand-cream"
+        >
+          Catering
         </a>
       </nav>
       <a

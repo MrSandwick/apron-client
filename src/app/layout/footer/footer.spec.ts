@@ -18,7 +18,7 @@ describe('Footer', () => {
     expect(el.textContent).toContain("Ahjoomah's");
     // Quick Links cover the whole page set.
     const hrefs = Array.from(el.querySelectorAll('nav a, ul a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(expect.arrayContaining(['/home', '/menu', '/reservations']));
+    expect(hrefs).toEqual(expect.arrayContaining(['/home', '/menu', '/catering', '/reservations']));
     // One Order link leads to the menu, delivery and pickup are not split, and nothing links to /order
     const order = Array.from(el.querySelectorAll('a')).filter((a) => a.textContent?.trim() === 'Order');
     expect(order.length).toBe(1);
