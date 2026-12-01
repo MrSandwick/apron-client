@@ -16,6 +16,7 @@ export class Footer {
   readonly quickLinks = [
     { label: 'Home', link: '/home' },
     { label: 'Menu', link: '/menu' },
+    { label: 'Catering', link: '/catering' },
     { label: 'Reservations', link: '/reservations' },
     { label: 'Order', link: '/menu' },
   ];

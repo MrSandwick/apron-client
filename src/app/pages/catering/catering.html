@@ -1,0 +1,406 @@
+<!-- Dusk sky: golden under the header, sunset through the price list, twilight by the footer -->
+<main
+  class="overflow-x-clip bg-linear-to-b from-sky-golden via-sky-sunset via-40% to-sky-twilight pb-24 sm:pb-32"
+  data-testid="catering-page"
+>
+  <!-- Solid golden header; world-day switches the focus ring to ink -->
+  <header class="world-day bg-sky-golden px-6 pt-10 pb-10 sm:pt-14" data-testid="catering-header">
+    <!-- Emblem above the copy on phones, to its right from md -->
+    <div
+      class="mx-auto grid max-w-[1104px] justify-items-center gap-8 text-center md:grid-cols-[1fr_auto] md:items-center md:justify-items-start md:text-left"
+    >
+      <app-brand-emblem decorative class="w-40 md:order-last md:w-64 lg:w-72" />
+
+      <!-- Title, intro and notice -->
+      <div class="w-full min-w-0">
+        <p class="eyebrow text-day-ink">Ahjoomah's kitchen</p>
+        <h1 class="mt-3 font-display text-[48px] leading-none text-day-ink sm:text-[64px]">
+          Catering
+        </h1>
+        <!-- Korean "catering" as a red seal stamp -->
+        <p class="mt-3">
+          <span
+            class="inline-block -rotate-3 rounded-lg bg-tag-ember px-3 py-2 font-kr text-[20px] leading-none font-bold text-brand-cream outline-1 -outline-offset-[3px] outline-brand-cream/45 sm:text-[22px]"
+            lang="ko"
+          >
+            케이터링
+          </span>
+        </p>
+        <p
+          class="mx-auto mt-3 max-w-[560px] font-sans text-[17px] leading-relaxed text-day-ink md:mx-0"
+        >
+          {{ intro }}
+        </p>
+        <p
+          class="mx-auto mt-3 max-w-[560px] font-sans text-[17px] leading-relaxed font-bold text-day-ink md:mx-0"
+        >
+          {{ noticeCopy }}
+        </p>
+
+        <!-- Call and email: full width on phones, side by side from sm -->
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
+          <a
+            [href]="contact.phoneHref"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-day-ink px-6 py-2.5 font-sans text-[15px] font-bold text-brand-cream transition-colors hover:bg-day-ink-soft"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+              class="size-[18px] shrink-0"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"
+              />
+            </svg>
+            Call {{ contact.phoneLabel }}
+          </a>
+          <a
+            [href]="contact.mailtoHref"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-dusk-card px-6 py-2.5 font-sans text-[15px] font-bold text-day-ink ring-1 ring-day-ink transition-colors hover:bg-sun"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+              class="size-[18px] shrink-0"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+              />
+            </svg>
+            Email us
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Jump links to each price section: wrapping pills, not sticky -->
+  <nav
+    aria-label="Catering sections"
+    class="mx-auto max-w-[1152px] px-6 pt-4"
+    data-testid="catering-nav"
+  >
+    <ul class="flex flex-wrap justify-center gap-2 md:justify-start">
+      @for (section of sections; track section.id) {
+        <li>
+          <!-- Router fragment: a plain hash link would resolve against the base href and leave the page -->
+          <a
+            routerLink="/catering"
+            [fragment]="section.id"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full bg-dusk-card px-4 font-sans text-[15px] font-bold text-day-ink transition-colors hover:bg-sun focus-visible:outline-day-ink"
+          >
+            {{ section.title }}
+            <span class="font-kr text-[13px] font-medium text-day-ink-soft" lang="ko">{{
+              section.kr
+            }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="mx-auto max-w-[1152px] px-6">
+    <!-- Price sections; the top padding (not a scroll margin, which router scrolling ignores) keeps a jumped-to heading clear of the sticky navbar -->
+    @for (section of sections; track section.id) {
+      <!-- Focusable by script, so a jump link moves keyboard and screen reader focus here -->
+      <section
+        [id]="section.id"
+        [attr.aria-labelledby]="section.id + '-title'"
+        tabindex="-1"
+        class="group pt-20 focus-visible:outline-none"
+        data-testid="catering-section"
+      >
+        <!-- Heading band with what a price buys; ringed when the section has focus -->
+        <div
+          class="rounded-3xl bg-sky-twilight px-6 py-5 text-night-text group-focus-visible:ring-2 group-focus-visible:ring-sun group-focus-visible:ring-inset sm:px-8"
+        >
+          <h2
+            [id]="section.id + '-title'"
+            class="flex flex-wrap items-baseline gap-x-4 font-display text-[32px] leading-tight sm:text-[40px]"
+          >
+            {{ section.title }}
+            <!-- A flex item, so the Korean label wraps whole instead of mid-word -->
+            <span class="font-kr text-[20px] font-bold text-sun sm:text-[22px]" lang="ko">{{
+              section.kr
+            }}</span>
+          </h2>
+          <p class="mt-1 font-sans text-[15px]">{{ section.unit }}</p>
+        </div>
+
+        <!-- Cream panel: priced list, 2 columns from md; a lone item spans both -->
+        <div
+          appReveal
+          class="mt-8 rounded-3xl bg-dusk-card p-2 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] sm:p-4"
+        >
+          <ul class="grid md:grid-cols-2 md:gap-x-4">
+            @for (item of section.items; track item.id) {
+              <!-- Thin divider above every row except the top of each column -->
+              <li
+                class="border-t border-day-ink/10 first:border-t-0 md:nth-2:border-t-0 md:only:col-span-2"
+              >
+                <!-- Option prices drop below the name on phones; a single price stays beside it -->
+                <article
+                  class="flex items-start gap-x-4 gap-y-3 px-3 py-4"
+                  [class]="item.prices.length > 1 ? 'flex-col sm:flex-row' : 'flex-row'"
+                  data-testid="catering-item"
+                >
+                  <!-- Name, contents, qualifier and options -->
+                  <div class="w-full min-w-0 flex-1">
+                    <h3 class="font-display text-[18px] leading-snug break-words text-day-ink">
+                      {{ item.name }}
+                    </h3>
+                    @if (item.description) {
+                      <p class="mt-1 font-sans text-[14px] leading-relaxed text-day-ink-soft">
+                        {{ item.description }}
+                      </p>
+                    }
+                    @if (item.note) {
+                      <p class="mt-1 font-sans text-[14px] font-bold text-day-ink-soft">
+                        {{ item.note }}
+                      </p>
+                    }
+                    @if (item.choices) {
+                      <p class="mt-1 font-sans text-[14px] leading-relaxed text-day-ink-soft">
+                        {{ choiceLine(item.choices) }}
+                      </p>
+                    }
+                  </div>
+
+                  <!-- Prices; the data element carries the plain dollar value -->
+                  @if (item.prices.length > 1) {
+                    <ul
+                      class="w-full space-y-1 sm:w-auto sm:shrink-0"
+                      data-testid="catering-prices"
+                    >
+                      @for (option of item.prices; track option.label) {
+                        <li class="flex items-baseline justify-between gap-4">
+                          <span class="font-sans text-[14px] text-day-ink-soft">{{
+                            option.label
+                          }}</span>
+                          <data
+                            class="font-display text-[18px] text-day-ink"
+                            [attr.value]="option.minor / 100"
+                            >{{ price(option.minor) }}</data
+                          >
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="shrink-0 text-right font-display text-[18px] text-day-ink">
+                      <data [attr.value]="item.prices[0].minor / 100">{{
+                        price(item.prices[0].minor)
+                      }}</data>
+                    </p>
+                  }
+                </article>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    <!-- Practical details: pans, notice, extras and delivery fees -->
+    <section aria-labelledby="catering-info-title" class="pt-20" data-testid="catering-info">
+      <div class="rounded-3xl bg-sky-twilight px-6 py-5 text-night-text sm:px-8">
+        <h2 id="catering-info-title" class="font-display text-[32px] leading-tight sm:text-[40px]">
+          Good to know
+        </h2>
+      </div>
+
+      <!-- Info cards: 1 column on phones, 2 from md -->
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        <div
+          appReveal
+          class="rounded-3xl bg-dusk-card p-5 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] sm:p-6"
+        >
+          <h3 class="flex items-center gap-3 font-display text-[20px] text-day-ink">
+            <!-- Pan -->
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="size-6 shrink-0"
+            >
+              <path d="M3 9h18l-2 9H5L3 9ZM1.5 9h21" />
+            </svg>
+            Pan sizes
+          </h3>
+          <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+            A 4.25 quart pan serves about 8 to 9 people. Bibimbap comes in a full 8.5 quart tray for
+            about 18, or as a half tray.
+          </p>
+        </div>
+
+        <div
+          appReveal
+          class="rounded-3xl bg-dusk-card p-5 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] sm:p-6"
+        >
+          <h3 class="flex items-center gap-3 font-display text-[20px] text-day-ink">
+            <!-- Clock -->
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="size-6 shrink-0"
+            >
+              <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3.5 2" />
+            </svg>
+            Notice
+          </h3>
+          <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+            Order at least {{ notice.standardHours }} hours ahead. Orders of
+            {{ price(notice.largeOrderMinor) }} or more need {{ notice.largeOrderHours }} hours.
+          </p>
+        </div>
+
+        <div
+          appReveal
+          class="rounded-3xl bg-dusk-card p-5 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] sm:p-6"
+        >
+          <h3 class="flex items-center gap-3 font-display text-[20px] text-day-ink">
+            <!-- Plate and chopsticks -->
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="size-6 shrink-0"
+            >
+              <path
+                d="M9 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM9 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM19.5 4v16M22.5 4l-1 16"
+              />
+            </svg>
+            Free of charge
+          </h3>
+          <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+            {{ freeOfCharge }}
+          </p>
+        </div>
+
+        <div
+          appReveal
+          class="rounded-3xl bg-dusk-card p-5 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] sm:p-6"
+        >
+          <h3 class="flex items-center gap-3 font-display text-[20px] text-day-ink">
+            <!-- Steam -->
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="size-6 shrink-0"
+            >
+              <path
+                d="M8 3c-2 2.5 2 4 0 7M13 3c-2 2.5 2 4 0 7M18 3c-2 2.5 2 4 0 7M4 14h18v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z"
+              />
+            </svg>
+            Kept hot
+          </h3>
+          <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+            Food travels in thermal insulated catering cases that keep it hot for a long time.
+          </p>
+        </div>
+
+        <!-- Delivery fees by distance, full width -->
+        <div
+          appReveal
+          class="rounded-3xl bg-dusk-card p-5 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] sm:p-6 md:col-span-2"
+        >
+          <h3 class="flex items-center gap-3 font-display text-[20px] text-day-ink">
+            <!-- Delivery truck -->
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="size-6 shrink-0"
+            >
+              <path
+                d="M2 6h12v11H2V6ZM14 10h4l4 4v3h-8M6 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM17 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"
+              />
+            </svg>
+            Delivery
+          </h3>
+          <table class="mt-3 w-full border-collapse font-sans text-[15px] text-day-ink">
+            <caption class="pb-1 text-left text-day-ink-soft">
+              Delivery fees by distance
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="py-2 pr-3 text-left font-bold">Distance</th>
+                <th scope="col" class="py-2 text-right font-bold">Fee</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fee of deliveryFees; track fee.id) {
+                <tr class="border-t border-day-ink/10">
+                  <th scope="row" class="py-2 pr-3 text-left font-normal">{{ fee.range }}</th>
+                  <td class="py-2 text-right">
+                    {{ price(fee.minor) }}
+                    <span class="whitespace-nowrap">+ {{ deliveryPercent }}% of order</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing call to action; the default amber focus ring reads well on twilight -->
+    <section
+      aria-labelledby="catering-contact-title"
+      class="mt-20 rounded-3xl border border-night-text/15 bg-sky-twilight px-6 py-10 text-center text-night-text sm:px-8"
+      data-testid="catering-contact"
+    >
+      <h2 id="catering-contact-title" class="font-display text-[32px] leading-tight sm:text-[40px]">
+        Ready to order?
+      </h2>
+      <p class="mt-3 font-sans text-[17px] leading-relaxed">
+        Call or email us with your date, headcount and dishes.
+      </p>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <a
+          [href]="contact.phoneHref"
+          class="inline-flex min-h-11 items-center justify-center rounded-full bg-sun px-6 py-2.5 font-sans text-[15px] font-bold text-day-ink transition-colors hover:bg-brand-cream"
+        >
+          Call {{ contact.phoneLabel }}
+        </a>
+        <a
+          [href]="contact.mailtoHref"
+          class="inline-flex min-h-11 items-center justify-center rounded-full px-6 py-2.5 font-sans text-[15px] font-bold text-night-text ring-1 ring-night-text/60 transition-colors hover:bg-night-text/10"
+        >
+          Email us
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
