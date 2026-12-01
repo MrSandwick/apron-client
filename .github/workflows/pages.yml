@@ -1,0 +1,59 @@
+name: Pages
+
+# Builds the static site and publishes it to GitHub Pages
+on:
+  push:
+    branches: [main]
+  # Manual run from the Actions tab
+  workflow_dispatch:
+
+# Let a running deploy finish instead of cancelling it midway
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Static build
+        run: npx ng build --configuration pages
+
+      # Unknown URLs get the client-rendered shell so deep links still load
+      - name: Add 404 fallback
+        run: |
+          cd dist/client/browser
+          if [ -f index.csr.html ]; then cp index.csr.html 404.html; else cp index.html 404.html; fi
+
+      - name: List output
+        run: ls -R dist/client/browser | head -50
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/client/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
