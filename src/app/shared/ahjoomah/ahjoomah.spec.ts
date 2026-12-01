@@ -107,6 +107,19 @@ describe('Ahjoomah', () => {
     expect(openEyes()).toBeNull();
   });
 
+  // Both hands sit under the bowl, inside the group that lifts them together
+  it('cups the bowl from underneath with both hands', async () => {
+    const fixture = TestBed.createComponent(Ahjoomah);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const plate = el.querySelector('[data-part="plate"]') as Element;
+    for (const id of ['hand-left', 'hand-right']) {
+      const hand = el.querySelector(`[data-testid="${id}"]`) as Element;
+      expect(hand.compareDocumentPosition(plate) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(plate.closest('[data-part="hands"]')?.contains(hand)).toBe(true);
+    }
+  });
+
   // The figure sits on an svg <g>, so its shapes must be created in the SVG namespace to draw
   it('draws the figure with SVG elements', async () => {
     const fixture = TestBed.createComponent(Ahjoomah);

@@ -98,6 +98,11 @@
   --color-dine-paper-shade: #dcc59c;
   --color-dine-flame: #ffe2a3;
 
+  /* Catering foil pans: body, rim highlight and crinkle shade (decorative only, never behind text) */
+  --color-foil: #c9c6be;
+  --color-foil-shine: #eeede8;
+  --color-foil-shade: #8e8a80;
+
   /* Wood tones for the dish art and the cart intro scene */
   --color-kitchen-wood: #b5763d;
   --color-kitchen-wood-dark: #7a4a22;
@@ -144,6 +149,138 @@
   /* Visit: amber ring spreading from the map pin (starts after the pin lands), and the open-now dot */
   --animate-ripple: ripple 2.4s ease-out 1.2s infinite;
   --animate-live-pulse: live-pulse 2s ease-out infinite;
+  /* Catering loops: steam curls, swaying lanterns, breathing glows and the idling van */
+  --animate-steam-rise: steam-rise 2.8s ease-out infinite backwards;
+  --animate-lantern-sway: lantern-sway 4.5s ease-in-out infinite backwards;
+  --animate-glow-breathe: glow-breathe 6s ease-in-out infinite backwards;
+  --animate-van-idle: van-idle 1.6s ease-in-out infinite;
+  /* Catering hero intro, plays once from first paint; templates stagger it with animation-delay */
+  --animate-scene-fade: scene-fade 700ms ease-out both;
+  --animate-scene-sunrise: scene-sunrise 900ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  --animate-scene-hang: scene-hang 700ms var(--ease-spring) both;
+  --animate-scene-drop: scene-drop 450ms var(--ease-spring) both;
+  --animate-scene-drive: scene-drive 1100ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-scene-roll: scene-roll 1100ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-scene-pop: scene-pop 700ms var(--ease-spring) both;
+
+  @keyframes steam-rise {
+    0% {
+      opacity: 0;
+      translate: 0 4px;
+      scale: 0.9;
+    }
+    30% {
+      opacity: 0.75;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 -18px;
+      scale: 1.15;
+    }
+  }
+
+  @keyframes lantern-sway {
+    0%,
+    100% {
+      rotate: -3deg;
+    }
+    50% {
+      rotate: 3deg;
+    }
+  }
+
+  @keyframes glow-breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+      scale: 1;
+    }
+    50% {
+      opacity: 0.85;
+      scale: 1.08;
+    }
+  }
+
+  @keyframes van-idle {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -1px;
+    }
+  }
+
+  @keyframes scene-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes scene-sunrise {
+    from {
+      translate: 0 80px;
+    }
+  }
+
+  @keyframes scene-hang {
+    from {
+      opacity: 0;
+      translate: 0 -24px;
+    }
+  }
+
+  /* Lands from above; visible well before it settles */
+  @keyframes scene-drop {
+    0% {
+      opacity: 0;
+      translate: 0 -40px;
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  /* Pulls up from a little way back: it grows from its lower right corner, so nothing ever
+     reaches past the scene's edge */
+  @keyframes scene-drive {
+    0% {
+      opacity: 0;
+      translate: 6px 0;
+      scale: 0.75;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  /* Wheels turn anticlockwise as the van rolls in leftwards */
+  @keyframes scene-roll {
+    from {
+      rotate: 360deg;
+    }
+  }
+
+  /* Pops up from the ground: templates set the origin at the feet */
+  @keyframes scene-pop {
+    0% {
+      opacity: 0;
+      scale: 0.8;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      scale: 1;
+    }
+  }
 
   @keyframes ripple {
     from {
@@ -330,6 +467,9 @@
    descendants' reveal classes) until it scrolls in; `in` is the shown state. With no state
    attribute (SSR, no JS, reduced motion) everything stays visible. */
 @custom-variant armed (&:where([data-state='armed'], [data-state='armed'] *));
+
+/* Matches blocks the appOnScreen directive reports as out of view, so CSS loops can pause */
+@custom-variant offscreen (&:where([data-onscreen='false'], [data-onscreen='false'] *));
 
 @layer base {
   /* Freeze the page behind an open modal dialog */
