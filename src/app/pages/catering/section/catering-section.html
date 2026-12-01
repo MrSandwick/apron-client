@@ -1,0 +1,108 @@
+<!-- Focusable by script, so a jump link moves focus here. The top padding (router scrolling
+  ignores scroll margins) clears both sticky bars; the negative margin overlaps the extra onto the
+  list above, which stays clickable and selectable -->
+<section
+  appOnScreen
+  [id]="section().id"
+  [attr.aria-labelledby]="section().id + '-title'"
+  tabindex="-1"
+  class="group pointer-events-none relative -mt-24 pt-44 *:pointer-events-auto focus-visible:outline-none sm:-mt-32 sm:pt-52"
+  data-testid="catering-section"
+>
+  <!-- Its own trigger, so the pan fills while the heading is on screen -->
+  <div appInView class="relative">
+    <!-- Heading band with what a price buys; ringed when the section has focus -->
+    <div
+      class="rounded-3xl bg-sky-twilight px-6 py-5 text-night-text group-focus-visible:ring-2 group-focus-visible:ring-sun group-focus-visible:ring-inset sm:pr-44 sm:pl-8 lg:pr-52"
+    >
+      <h2
+        [id]="section().id + '-title'"
+        class="flex flex-wrap items-baseline gap-x-4 font-display text-[32px] leading-tight sm:text-[40px]"
+      >
+        {{ section().title }}
+        <!-- A flex item, so the Korean label wraps whole instead of mid-word -->
+        <span class="font-kr text-[20px] font-bold text-sun sm:text-[22px]" lang="ko">{{
+          section().kr
+        }}</span>
+      </h2>
+      <p class="mt-1 font-sans text-[15px]">{{ section().unit }}</p>
+    </div>
+    <!-- The section's pan, set on the band's top edge like on a counter -->
+    <app-pan-art
+      [kind]="section().art"
+      class="pointer-events-none absolute right-4 bottom-[calc(100%-14px)] w-28 sm:right-6 sm:w-40 lg:w-48"
+    />
+  </div>
+
+  <!-- Cream panel: priced list, 2 columns from md; a lone item spans both -->
+  <div
+    appInView
+    class="mt-8 rounded-3xl bg-dusk-card p-2 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] sm:p-4"
+  >
+    <ul class="grid md:grid-cols-2 md:gap-x-4">
+      @for (item of section().items; track item.id; let i = $index) {
+        <!-- Thin divider above every row except the top of each column -->
+        <li
+          class="border-t border-day-ink/10 transition-[opacity,translate] duration-500 ease-print first:border-t-0 armed:translate-y-3 armed:opacity-0 md:nth-2:border-t-0 md:only:col-span-2"
+          [style.transition-delay.ms]="rowDelay(i)"
+        >
+          <!-- Option prices drop below the name on phones; a single price stays beside it -->
+          <article
+            class="flex items-start gap-x-4 gap-y-3 px-3 py-4"
+            [class]="item.prices.length > 1 ? 'flex-col sm:flex-row' : 'flex-row'"
+            data-testid="catering-item"
+          >
+            <!-- Name, contents, qualifier and options -->
+            <div class="w-full min-w-0 flex-1">
+              <h3 class="font-display text-[18px] leading-snug break-words text-day-ink">
+                {{ item.name }}
+              </h3>
+              @if (item.description) {
+                <p class="mt-1 font-sans text-[14px] leading-relaxed text-day-ink-soft">
+                  {{ item.description }}
+                </p>
+              }
+              @if (item.note) {
+                <p class="mt-1 font-sans text-[14px] font-bold text-day-ink-soft">
+                  {{ item.note }}
+                </p>
+              }
+              @if (item.choices) {
+                <p class="mt-1 font-sans text-[14px] leading-relaxed text-day-ink-soft">
+                  {{ choiceLine(item.choices) }}
+                </p>
+              }
+            </div>
+
+            <!-- Prices stamp in; the data element carries the plain dollar value -->
+            @if (item.prices.length > 1) {
+              <ul class="w-full space-y-1 sm:w-auto sm:shrink-0" data-testid="catering-prices">
+                @for (option of item.prices; track option.label) {
+                  <li class="flex items-baseline justify-between gap-4">
+                    <span class="font-sans text-[14px] text-day-ink-soft">{{ option.label }}</span>
+                    <data
+                      class="inline-block font-display text-[18px] text-day-ink transition-[opacity,scale] duration-300 ease-spring armed:scale-125 armed:opacity-0"
+                      [style.transition-delay.ms]="stampDelay(i)"
+                      [attr.value]="option.minor / 100"
+                      >{{ price(option.minor) }}</data
+                    >
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="shrink-0 text-right font-display text-[18px] text-day-ink">
+                <!-- A single price sits on a soft sun chip -->
+                <data
+                  class="inline-block rounded-lg bg-sun/30 px-2 py-0.5 transition-[opacity,scale] duration-300 ease-spring armed:scale-125 armed:opacity-0"
+                  [style.transition-delay.ms]="stampDelay(i)"
+                  [attr.value]="item.prices[0].minor / 100"
+                  >{{ price(item.prices[0].minor) }}</data
+                >
+              </p>
+            }
+          </article>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

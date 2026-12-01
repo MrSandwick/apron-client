@@ -1,0 +1,69 @@
+<div class="relative size-full">
+  <!-- Wire: stretched with the box, with a stroke that stays the same width -->
+  <svg
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+    class="absolute inset-0 size-full overflow-visible"
+    focusable="false"
+  >
+    <path
+      [attr.d]="wire"
+      class="fill-none stroke-current"
+      stroke-width="2"
+      vector-effect="non-scaling-stroke"
+    />
+  </svg>
+
+  <!-- Each lantern swings from its knot on the wire -->
+  @for (lantern of lanterns(); track $index) {
+    <div
+      data-lantern
+      class="absolute w-8 origin-top -translate-x-1/2 motion-safe:animate-lantern-sway offscreen:[animation-play-state:paused] sm:w-10"
+      [style.left.%]="lantern.x"
+      [style.top.%]="lantern.y"
+      [style.animation-delay.ms]="lantern.delay"
+    >
+      <!-- Warm halo behind the paper -->
+      <div
+        class="absolute top-1/2 left-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,var(--color-sun)_0%,transparent_68%)] opacity-60 motion-safe:animate-glow-breathe offscreen:[animation-play-state:paused]"
+      ></div>
+      <svg
+        viewBox="0 0 48 78"
+        class="relative block h-auto w-full overflow-visible"
+        focusable="false"
+      >
+        <path d="M24 0V12" class="fill-none stroke-current" stroke-width="2" />
+        <ellipse
+          cx="24"
+          cy="38"
+          rx="19"
+          ry="22"
+          class="fill-brand-apron-deep stroke-mark-ink"
+          stroke-width="2"
+        />
+        <path
+          d="M7.5 29q16.5 6 33 0M5.5 39q18.5 6 37 0M7.5 49q16.5 6 33 0"
+          class="fill-none stroke-brand-amber/60"
+          stroke-width="1.8"
+        />
+        <path
+          d="M13 26q-4 6-3.4 13"
+          class="fill-none stroke-white/45"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        />
+        <!-- Caps and tassel -->
+        <g class="fill-day-ink stroke-mark-ink" stroke-width="1.5">
+          <rect x="14" y="11" width="20" height="7" rx="2.5" />
+          <rect x="16" y="59" width="16" height="6" rx="2" />
+        </g>
+        <path
+          d="M24 65v5M21 70l-1.6 7M24 70v8M27 70l1.6 7"
+          class="fill-none stroke-brand-amber"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+  }
+</div>

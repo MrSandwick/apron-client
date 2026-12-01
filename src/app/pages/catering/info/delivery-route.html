@@ -1,0 +1,79 @@
+<!-- Fee tags, each centred over its distance band -->
+<div class="grid" [style.grid-template-columns]="columns()" data-testid="catering-route-tags">
+  @for (fee of fees(); track fee.id) {
+    <div class="flex justify-center">
+      <span
+        data-tag
+        class="inline-block rounded-full bg-day-ink px-1.5 py-0.5 font-display text-[14px] text-brand-cream sm:px-3"
+        >{{ price(fee.minor) }}</span
+      >
+    </div>
+  }
+</div>
+
+<!-- Road from the restaurant to the far end of the delivery range -->
+<div data-track class="relative h-16">
+  <!-- Distance bands, in alternating tints -->
+  <div
+    class="absolute inset-x-0 bottom-0 grid h-2.5 overflow-hidden rounded-full"
+    [style.grid-template-columns]="columns()"
+  >
+    @for (fee of fees(); track fee.id; let odd = $odd) {
+      <div [class]="odd ? 'bg-sun-set/40' : 'bg-sun/50'"></div>
+    }
+  </div>
+  <!-- Road with its centre line -->
+  <div class="absolute inset-x-0 bottom-3.5 h-3 rounded-full bg-day-ink">
+    <div
+      class="absolute inset-x-2 top-[5px] h-0.5 bg-[repeating-linear-gradient(90deg,var(--color-sun)_0_8px,transparent_8px_16px)]"
+    ></div>
+  </div>
+
+  <!-- The restaurant, a little hanok storefront -->
+  <svg viewBox="0 0 40 40" class="absolute bottom-[26px] left-0 w-8 sm:w-9">
+    <g class="stroke-day-ink" stroke-width="2" stroke-linejoin="round">
+      <rect x="7" y="19" width="26" height="20" class="fill-hanbok-white" />
+      <rect x="16" y="27" width="8" height="12" class="fill-kitchen-wood-dark" />
+      <path d="M1 21C8 20 10 14 12 9H28C30 14 32 20 39 21L36 25H4Z" class="fill-brand-apron-deep" />
+    </g>
+  </svg>
+
+  <!-- Van, drawn parked at the far end of the road -->
+  <div data-van class="absolute right-0 bottom-[19px] w-11 will-change-transform sm:w-14">
+    <svg viewBox="0 0 64 40" class="block h-auto w-full overflow-visible">
+      <g class="stroke-day-ink" stroke-width="2" stroke-linejoin="round">
+        <path
+          d="M2 31V7Q2 4 5 4H40V11H49Q52 11 54 14L61 22Q62 23.5 62 25V31Q62 33 59 33H5Q2 33 2 31Z"
+          class="fill-dusk-card"
+        />
+        <path d="M44 15H49Q51 15 52.5 17L57 23H44Z" class="fill-day-ink" />
+      </g>
+      <path d="M3 23H39V28H3Z" class="fill-brand-apron-deep" />
+      <circle cx="21" cy="13" r="5" class="fill-emblem-red" />
+      @for (axle of [15, 49]; track axle) {
+        <g data-wheel>
+          <circle [attr.cx]="axle" cy="33" r="6" class="fill-day-ink" />
+          <circle [attr.cx]="axle" cy="33" r="3" class="fill-foil-shine" />
+          <path
+            [attr.d]="'M' + axle + ' 30v6M' + (axle - 3) + ' 33h6'"
+            class="fill-none stroke-day-ink"
+            stroke-width="1.2"
+          />
+        </g>
+      }
+    </svg>
+  </div>
+</div>
+
+<!-- Miles at each band boundary -->
+<div class="relative mt-1.5 h-5">
+  @for (tick of ticks(); track tick.label) {
+    <span
+      data-tick
+      class="absolute top-0 font-sans text-[13px] whitespace-nowrap text-day-ink-soft"
+      [class]="tick.shift"
+      [style.left.%]="tick.left"
+      >{{ tick.label }}</span
+    >
+  }
+</div>

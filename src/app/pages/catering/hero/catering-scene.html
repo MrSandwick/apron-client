@@ -1,0 +1,356 @@
+<!-- Scripts move each [data-layer] while a child element plays the CSS entrance, so the two
+  never fight over one transform. All layers share one 640 by 480 drawing with its ground at 472.
+  The scene itself clips nothing, so a cursor shift never slices the art at its sides -->
+<div
+  appOnScreen
+  aria-hidden="true"
+  data-testid="catering-scene"
+  class="pointer-events-none relative flex flex-1 flex-col justify-end pt-14 lg:pt-16"
+>
+  <!-- Fixed ratio box, so nothing shifts while the page loads -->
+  <div class="relative mx-auto aspect-[4/3] w-full max-w-[680px] shrink-0 lg:aspect-[5/4]">
+    <div class="absolute inset-x-0 bottom-0 aspect-[4/3]">
+      <!-- Low sun with a breathing glow -->
+      <div data-layer data-drift data-depth="0.1" class="absolute inset-0">
+        <div data-intro class="size-full motion-safe:animate-scene-sunrise">
+          <div class="absolute top-[2%] left-[56%] aspect-square w-[37%]">
+            <div
+              class="absolute -inset-[12%] rounded-full bg-[radial-gradient(circle_closest-side,var(--color-sun)_45%,transparent)] opacity-60 motion-safe:animate-glow-breathe offscreen:[animation-play-state:paused]"
+            ></div>
+            <div
+              class="relative size-full rounded-full bg-radial from-sun from-62% to-transparent to-70%"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The home hero's clouds, fading out at the sides of the scene -->
+      <div
+        data-layer
+        data-drift
+        data-depth="0.15"
+        class="absolute inset-x-0 top-0 h-[40%] [mask-image:linear-gradient(to_right,transparent_6%,black_32%,black_68%,transparent_96%)]"
+      >
+        <div data-intro class="size-full motion-safe:animate-scene-fade">
+          <app-sky-clouds class="size-full" />
+        </div>
+      </div>
+
+      <!-- Far hanok roofline -->
+      <div data-layer data-drift data-depth="0.25" class="absolute inset-0">
+        <svg
+          data-intro
+          viewBox="0 0 640 480"
+          class="size-full motion-safe:animate-scene-fade"
+          style="animation-delay: 100ms"
+          focusable="false"
+        >
+          <g class="fill-sky-sunset opacity-40">
+            <path
+              d="M6 318C30 316 44 304 50 288H150C158 304 174 316 198 318L190 330H174V478H30V330H14Z"
+            />
+            <path d="M62 289v-8q38 5 76 0v8Z" />
+            <path
+              d="M176 262C206 260 222 246 230 226H374C382 246 398 260 428 262L418 276H400V478H204V276H186Z"
+            />
+            <path d="M242 227v-9q60 7 120 0v9Z" />
+            <path
+              d="M412 300C438 298 452 286 458 268H578C586 286 600 298 634 300L624 314H608V478H438V314H422Z"
+            />
+            <path d="M470 269v-8q48 5 96 0v8Z" />
+          </g>
+          <!-- Lit paper windows -->
+          <g class="fill-sun/40">
+            <rect x="48" y="350" width="26" height="34" rx="2" />
+            <rect x="372" y="300" width="18" height="30" rx="2" />
+            <rect x="520" y="286" width="22" height="18" rx="2" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Shop sign hanging from a wooden post behind the table -->
+      <div data-layer data-depth="0.35" class="absolute inset-0">
+        <div
+          data-intro
+          class="size-full motion-safe:animate-scene-hang"
+          style="animation-delay: 300ms"
+        >
+          <svg viewBox="0 0 640 480" class="size-full overflow-visible" focusable="false">
+            <g class="fill-kitchen-wood-dark stroke-mark-ink" stroke-width="2.5">
+              <rect x="14" y="118" width="12" height="360" rx="3" />
+              <path d="M26 168L60 134L66 140L26 180Z" stroke-linejoin="round" />
+              <rect x="16" y="124" width="120" height="11" rx="5" />
+              <circle cx="20" cy="112" r="8" />
+            </g>
+          </svg>
+          <!-- The sign sways from the arm, slower than the lanterns -->
+          <div
+            class="absolute top-[27.7%] left-[4.65%] w-[16.9%] origin-top motion-safe:animate-lantern-sway offscreen:[animation-play-state:paused]"
+            style="animation-duration: 6s"
+          >
+            <svg viewBox="0 0 108 36" class="block w-full overflow-visible" focusable="false">
+              <path
+                d="M30 0L21 36M78 0L87 36"
+                class="fill-none stroke-day-ink/60"
+                stroke-width="2.5"
+              />
+            </svg>
+            <div class="relative -mt-[13%] rounded-full bg-dusk-card p-[5%] ring-3 ring-day-ink">
+              <app-brand-emblem decorative class="w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ahjoomah behind the table. Her figure is cut off under the tabletop and her shoes show
+        below the cloth; both share this layer's shift and pop up together -->
+      <div data-layer data-depth="0.45" class="absolute inset-0">
+        <div class="absolute inset-x-0 top-0 h-[68.75%] overflow-hidden">
+          <div
+            data-intro
+            class="absolute top-[26.6%] left-[10.3125%] aspect-[200/260] w-[37.5%] motion-safe:animate-scene-pop"
+            style="animation-delay: 1100ms"
+          >
+            <app-ahjoomah decorative class="size-full" />
+          </div>
+        </div>
+        <!-- Flat white oval feet, their tops tucked under the hem. The origin is the centre of her
+          figure box, so they pop as one with her -->
+        <div
+          data-intro
+          class="absolute inset-0 origin-[29.0625%_50.8%] motion-safe:animate-scene-pop"
+          style="animation-delay: 1100ms"
+        >
+          <svg viewBox="0 0 640 480" class="size-full overflow-visible" focusable="false">
+            <g
+              class="fill-hanbok-white stroke-mark-ink"
+              stroke-width="2.2"
+              data-testid="catering-toes"
+            >
+              <ellipse cx="172" cy="461" rx="17" ry="10" />
+              <ellipse cx="210" cy="461" rx="17" ry="10" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Banquet table with its side dishes, pans and the insulated case -->
+      <div data-layer data-depth="0.55" class="absolute inset-0">
+        <div
+          data-intro
+          class="size-full origin-[44%_98%] motion-safe:animate-scene-pop"
+          style="animation-delay: 200ms"
+        >
+          <svg viewBox="0 0 640 480" class="size-full overflow-visible" focusable="false">
+            <ellipse cx="279" cy="476" rx="240" ry="5" class="fill-black/20" />
+            <!-- Legs -->
+            <g class="fill-kitchen-wood-dark stroke-mark-ink" stroke-width="2.5">
+              <rect x="84" y="402" width="13" height="74" rx="3" />
+              <rect x="461" y="402" width="13" height="74" rx="3" />
+            </g>
+            <!-- Long tablecloth with a scalloped hem just above the ground, then its top -->
+            <path
+              d="M56 332H502L507 455q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0q-18.96 17-37.92 0Z"
+              class="fill-hanbok-white stroke-mark-ink"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M104 342q14 55-4 106l22 4q-12-57-6-110ZM196 342q-9 58 4 108l16-3q-14-50-8-105ZM344 342q14 56 0 107l20 2q-16-58-8-109ZM462 342q-7 55 8 107l18-1q-20-49-12-106Z"
+              class="fill-hanbok-fold/70"
+            />
+            <!-- Red runner with painted trim -->
+            <path
+              d="M252 332H312V424L282 438L252 424Z"
+              class="fill-brand-apron-deep stroke-mark-ink"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path d="M253.5 402H310.5" class="fill-none stroke-sun" stroke-width="5" />
+            <path
+              d="M253.5 412H310.5"
+              class="fill-none stroke-tag-teal"
+              stroke-width="5"
+              stroke-dasharray="9.5 6"
+            />
+            <path
+              d="M70 316H488L502 332H56Z"
+              class="fill-hanbok-white stroke-mark-ink"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path d="M260 317H304L311 331H253Z" class="fill-brand-apron-deep" />
+
+            <!-- Insulated catering case, set down last. The outer shift keeps it on the
+              tabletop; the drop animation moves the inner group -->
+            <g transform="translate(0 14)">
+            <g class="motion-safe:animate-scene-drop" style="animation-delay: 900ms">
+              <ellipse cx="468" cy="312" rx="36" ry="4" class="fill-black/20" />
+              <path
+                d="M452 240v-4q0-14 16-14t16 14v4"
+                class="fill-none stroke-mark-ink"
+                stroke-width="8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M452 240v-4q0-14 16-14t16 14v4"
+                class="fill-none stroke-brand-cream"
+                stroke-width="3.5"
+                stroke-linecap="round"
+              />
+              <rect
+                x="438"
+                y="238"
+                width="60"
+                height="74"
+                rx="10"
+                class="fill-brand-apron-deep stroke-mark-ink"
+                stroke-width="2.5"
+              />
+              <path
+                d="M441 255H495"
+                class="fill-none stroke-brand-cream/70"
+                stroke-width="2.5"
+                stroke-dasharray="5 3"
+              />
+              <path
+                d="M490 265v38"
+                class="fill-none stroke-black/20"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="466"
+                cy="282"
+                r="15"
+                class="fill-emblem-red stroke-emblem-brush"
+                stroke-width="3.5"
+              />
+              <path d="M457 282h18q-1 8-9 8t-9-8Z" class="fill-emblem-brush" />
+              <path
+                d="M462 278q-3-3 0-7M470 278q-3-3 0-7"
+                class="fill-none stroke-emblem-brush"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </g>
+            </g>
+          </svg>
+          <!-- Side dishes, pans landing one by one, and the open bibimbap tray in front -->
+          <app-pan-art kind="banchan" class="absolute top-[58.5%] left-[10.5%] w-[13%]" />
+          <app-pan-art
+            kind="stack"
+            entrance="drop"
+            class="absolute top-[50.2%] left-[47.6%] w-[22%]"
+          />
+          <app-pan-art kind="bibimbap" class="absolute top-[52.6%] left-[39.5%] w-[21.5%]" />
+        </div>
+      </div>
+
+      <!-- Delivery van pulling up on the right, set in far enough for the cursor shift -->
+      <div data-layer data-depth="0.6" class="absolute inset-0">
+        <svg viewBox="0 0 640 480" class="size-full overflow-visible" focusable="false">
+          <g transform="translate(-14 0)">
+            <g
+              class="origin-bottom-right [transform-box:fill-box] motion-safe:animate-scene-drive"
+              style="animation-delay: 600ms"
+            >
+              <ellipse cx="567" cy="477" rx="72" ry="5" class="fill-black/20" />
+              <!-- Body, idling gently on its springs -->
+              <g class="motion-safe:animate-van-idle offscreen:[animation-play-state:paused]">
+                <path
+                  d="M500 446V402Q500 392 507 387L521 356Q526 346 537 346H546V338Q546 330 554 330H628Q636 330 636 338V446Z"
+                  class="fill-dusk-card stroke-day-ink"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+                <path d="M501.5 406H634.5V419H501.5Z" class="fill-brand-apron-deep" />
+                <path
+                  d="M547 348V444"
+                  class="fill-none stroke-day-ink/40"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M525 357Q528 353 533 353H540V386H512Z"
+                  class="fill-day-ink"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M523 376l9-15"
+                  class="fill-none stroke-white/60"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M531 395h10"
+                  class="stroke-day-ink"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <!-- Painted logo on the cargo box -->
+                <circle
+                  cx="591"
+                  cy="368"
+                  r="22"
+                  class="fill-emblem-red stroke-emblem-brush"
+                  stroke-width="4"
+                />
+                <path d="M578 368h26q-2 12-13 12t-13-12Z" class="fill-emblem-brush" />
+                <path
+                  d="M585 362q-4-5 0-10M596 362q-4-5 0-10"
+                  class="fill-none stroke-emblem-brush"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                />
+                <ellipse
+                  cx="503"
+                  cy="425"
+                  rx="4"
+                  ry="7"
+                  class="fill-sun stroke-day-ink"
+                  stroke-width="2"
+                />
+                <g class="fill-day-ink">
+                  <rect x="497" y="436" width="20" height="10" rx="3" />
+                  <rect x="624" y="436" width="14" height="10" rx="3" />
+                  <path d="M503 446a25 25 0 0 1 50 0ZM580 446a25 25 0 0 1 50 0Z" />
+                </g>
+              </g>
+              <!-- Wheels, rolling to a stop -->
+              @for (axle of [528, 605]; track axle) {
+                <g
+                  class="origin-center [transform-box:fill-box] motion-safe:animate-scene-roll"
+                  style="animation-delay: 600ms"
+                >
+                  <circle
+                    [attr.cx]="axle"
+                    cy="454"
+                    r="22"
+                    class="fill-day-ink stroke-mark-ink"
+                    stroke-width="2"
+                  />
+                  <circle [attr.cx]="axle" cy="454" r="11" class="fill-foil-shine" />
+                  <path
+                    [attr.d]="'M' + axle + ' 444v20M' + (axle - 10) + ' 454h20'"
+                    class="fill-none stroke-day-ink"
+                    stroke-width="2.5"
+                  />
+                  <circle [attr.cx]="axle" cy="454" r="3.5" class="fill-day-ink" />
+                </g>
+              }
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paper lanterns strung across the top. While stacked both wire ends run off the screen; from
+    lg they run up past the top of the header -->
+  <app-lantern-string
+    [count]="5"
+    class="absolute top-0 -left-[6%] h-12 w-[112%] text-day-ink/50 motion-safe:animate-scene-hang lg:left-[14%] lg:h-14 lg:w-[86%]"
+    style="animation-delay: 350ms"
+  />
+</div>

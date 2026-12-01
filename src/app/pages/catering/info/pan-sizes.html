@@ -1,0 +1,144 @@
+<!-- Quart pan, seen from above -->
+<div class="min-w-0">
+  <div
+    class="transition-[opacity,translate] duration-500 ease-print armed:translate-y-3 armed:opacity-0"
+  >
+    <svg viewBox="0 0 100 64" class="block h-auto w-full">
+      <rect
+        x="2"
+        y="2"
+        width="96"
+        height="60"
+        rx="9"
+        class="fill-foil-shine stroke-day-ink"
+        stroke-width="2"
+      />
+      <rect
+        x="10"
+        y="10"
+        width="80"
+        height="44"
+        rx="5"
+        class="fill-wood-lip stroke-foil-shade"
+        stroke-width="1.5"
+      />
+      <path
+        d="M17 22q9-8 18 0t18 0t18 0t12-2M16 36q9-8 18 0t18 0t18 0t13-2M20 47q8-6 16 0t16 0t16 0"
+        class="fill-none stroke-kitchen-wood"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <g class="fill-bap-carrot">
+        <circle cx="26" cy="29" r="2.5" />
+        <circle cx="62" cy="17" r="2.5" />
+        <circle cx="74" cy="42" r="2.5" />
+        <circle cx="42" cy="43" r="2.5" />
+      </g>
+      <g class="fill-bap-greens">
+        <circle cx="45" cy="17" r="2.5" />
+        <circle cx="76" cy="28" r="2.5" />
+        <circle cx="56" cy="31" r="2.5" />
+        <circle cx="20" cy="43" r="2.5" />
+      </g>
+    </svg>
+  </div>
+  <p class="mt-2 text-center font-sans text-[14px] font-bold text-day-ink">4.25 qt</p>
+  <!-- One figure per person served -->
+  <div class="mx-auto mt-2 grid w-max grid-cols-3 gap-1 sm:gap-1.5">
+    @for (i of quartPeople; track i) {
+      <svg
+        viewBox="0 0 12 14"
+        class="h-3 w-2.5 fill-day-ink transition-[opacity,scale] duration-[250ms] ease-spring armed:scale-50 armed:opacity-0 sm:h-4 sm:w-3.5"
+        [style.transition-delay.ms]="personDelay(i)"
+        data-person="quart"
+      >
+        <circle cx="6" cy="3.6" r="3.2" />
+        <path d="M0.8 14a5.2 5.8 0 0 1 10.4 0Z" />
+      </svg>
+    }
+  </div>
+</div>
+
+<!-- Full tray, twice as wide, with the half-tray line down the middle -->
+<div class="min-w-0">
+  <div
+    class="transition-[opacity,translate] delay-100 duration-500 ease-print armed:translate-y-3 armed:opacity-0"
+  >
+    <svg viewBox="0 0 200 64" class="block h-auto w-full">
+      <rect
+        x="2"
+        y="2"
+        width="196"
+        height="60"
+        rx="9"
+        class="fill-foil-shine stroke-day-ink"
+        stroke-width="2"
+      />
+      @for (stripe of stripes; track stripe.x) {
+        <rect
+          [attr.x]="stripe.x"
+          y="10"
+          width="22.5"
+          height="44"
+          class="stroke-day-ink"
+          [class]="stripe.tone"
+          stroke-width="1"
+        />
+        <!-- Shreds that give each topping its texture -->
+        <path
+          [attr.d]="shreds(stripe.x)"
+          class="fill-none stroke-white/50"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      }
+      <rect
+        x="10"
+        y="10"
+        width="180"
+        height="44"
+        rx="2"
+        class="fill-none stroke-foil-shade"
+        stroke-width="1.5"
+      />
+      <ellipse
+        cx="55"
+        cy="32"
+        rx="13"
+        ry="11"
+        class="fill-white stroke-day-ink"
+        stroke-width="1.5"
+      />
+      <circle cx="55" cy="32" r="5.5" class="fill-bap-yolk" />
+      <ellipse
+        cx="145"
+        cy="32"
+        rx="13"
+        ry="11"
+        class="fill-white stroke-day-ink"
+        stroke-width="1.5"
+      />
+      <circle cx="145" cy="32" r="5.5" class="fill-bap-yolk" />
+      <path
+        d="M100 3V61"
+        class="fill-none stroke-day-ink"
+        stroke-width="2"
+        stroke-dasharray="5 4"
+      />
+    </svg>
+  </div>
+  <p class="mt-2 text-center font-sans text-[14px] font-bold text-day-ink">8.5 qt</p>
+  <div class="mx-auto mt-2 grid w-max grid-cols-6 gap-1 sm:gap-1.5">
+    @for (i of trayPeople; track i) {
+      <svg
+        viewBox="0 0 12 14"
+        class="h-3 w-2.5 fill-day-ink transition-[opacity,scale] duration-[250ms] ease-spring armed:scale-50 armed:opacity-0 sm:h-4 sm:w-3.5"
+        [style.transition-delay.ms]="personDelay(quartPeople.length + i)"
+        data-person="tray"
+      >
+        <circle cx="6" cy="3.6" r="3.2" />
+        <path d="M0.8 14a5.2 5.8 0 0 1 10.4 0Z" />
+      </svg>
+    }
+  </div>
+</div>

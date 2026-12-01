@@ -1,0 +1,46 @@
+<!-- Sticky under the site navbar -->
+<nav
+  #bar
+  aria-label="Catering sections"
+  class="sticky top-16 z-40 border-b border-night-text/10 bg-sky-twilight/95 backdrop-blur"
+  data-testid="catering-nav"
+>
+  <!-- One row at every width; it scrolls sideways when the pills do not fit -->
+  <div class="mx-auto max-w-[1152px]">
+    <ul
+      #list
+      class="relative flex scroll-px-6 gap-2 overflow-x-auto px-6 py-2 [scrollbar-width:none] lg:justify-center-safe"
+    >
+      @for (section of sections(); track section.id; let i = $index) {
+        <li class="shrink-0">
+          <!-- Router fragment: a plain hash link would resolve against the base href and leave the page -->
+          <a
+            routerLink="/catering"
+            [fragment]="section.id"
+            [attr.aria-current]="activeIndex() === i ? 'location' : null"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-sans text-[15px] font-bold whitespace-nowrap text-day-ink transition-colors duration-200 hover:bg-sun"
+            [class]="activeIndex() === i ? 'bg-sun ring-2 ring-inset ring-day-ink' : 'bg-dusk-card'"
+          >
+            {{ section.title }}
+            <span class="font-kr text-[13px] font-medium text-day-ink-soft" lang="ko">{{
+              section.kr
+            }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <!-- Progress rail along the bottom edge -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-night-text/10"
+    data-testid="catering-rail"
+  >
+    <div
+      class="size-full origin-left bg-sun ease-print motion-safe:transition-transform motion-safe:duration-500"
+      data-testid="catering-rail-fill"
+      [style.transform]="'scaleX(' + progress() + ')'"
+    ></div>
+  </div>
+</nav>

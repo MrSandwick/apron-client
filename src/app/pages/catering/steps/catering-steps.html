@@ -1,0 +1,182 @@
+<section
+  appOnScreen
+  aria-labelledby="catering-steps-title"
+  class="mx-auto max-w-[1152px] px-6 pt-16 pb-12"
+  data-testid="catering-steps"
+>
+  <div class="rounded-3xl bg-sky-twilight px-6 py-5 text-night-text sm:px-8">
+    <h2 id="catering-steps-title" class="font-display text-[32px] leading-tight sm:text-[40px]">
+      How catering works
+    </h2>
+  </div>
+
+  <div class="relative mt-8">
+    <!-- Dashed line behind the cards from md, drawn from the left -->
+    <div appInView aria-hidden="true" class="absolute inset-x-[16%] top-1/2 hidden md:block">
+      <div
+        class="origin-left border-t-2 border-dashed border-night-text/60 transition-[scale] delay-200 duration-900 ease-print armed:scale-x-0"
+      ></div>
+    </div>
+
+    <!-- Light cards, so world-day switches any focus ring to ink -->
+    <!-- The explicit role keeps the order announced although the list styling is removed -->
+    <ol role="list" class="world-day relative grid gap-6 md:grid-cols-3 md:gap-8">
+      @for (step of steps; track step.id; let i = $index) {
+        <li appInView class="relative">
+          @if (i > 0) {
+            <!-- Phones: the dashed line joins the stacked cards instead -->
+            <span
+              aria-hidden="true"
+              class="absolute -top-6 left-1/2 h-6 border-l-2 border-dashed border-night-text/60 md:hidden"
+            ></span>
+          }
+          <div
+            class="h-full rounded-3xl bg-dusk-card p-5 shadow-[0_24px_50px_-28px_rgba(26,26,46,0.7)] transition-[opacity,translate] duration-600 ease-print armed:translate-y-6 armed:opacity-0 sm:p-6"
+            [style.transition-delay.ms]="cardDelay(i)"
+          >
+            <div class="flex items-center justify-between gap-4">
+              <!-- Number stamp; the list already carries the order for screen readers -->
+              <span
+                aria-hidden="true"
+                class="inline-flex size-12 -rotate-6 items-center justify-center rounded-full bg-tag-ember font-display text-[22px] text-brand-cream outline-1 -outline-offset-4 outline-brand-cream/45 transition-[opacity,scale,rotate] duration-[320ms] ease-spring armed:scale-[1.35] armed:rotate-[-14deg] armed:opacity-0"
+                [style.transition-delay.ms]="stampDelay(i)"
+              >
+                {{ i + 1 }}
+              </span>
+
+              @switch (step.id) {
+                @case ('choose') {
+                  <!-- Menu card with a foil pan in front -->
+                  <svg viewBox="0 0 64 64" aria-hidden="true" class="size-14 sm:size-16">
+                    <g class="stroke-day-ink" stroke-width="2" stroke-linejoin="round">
+                      <rect x="8" y="4" width="36" height="48" rx="4" class="fill-hanbok-white" />
+                      <path
+                        d="M15 14h22M15 22h22M15 30h12"
+                        class="fill-none"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M25 46L29 58Q29.7 60 32 60H52Q54.3 60 55 58L59 46Z"
+                        class="fill-foil"
+                      />
+                      <path d="M29 36H55L61 47H23Z" class="fill-foil-shine" />
+                    </g>
+                    <path d="M31 39H53L56 44.5H28Z" class="fill-bap-carrot" />
+                    <path
+                      d="M35 41.5h4M43 40.5h3M47 43h4M38 43.5h2"
+                      class="fill-none stroke-bap-greens"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                }
+                @case ('notice') {
+                  <!-- Clock wound forward 48 of 72 hours -->
+                  <svg viewBox="0 0 64 64" aria-hidden="true" class="size-14 sm:size-16">
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="27"
+                      class="fill-hanbok-white stroke-sun-set"
+                      stroke-width="5"
+                    />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="30"
+                      class="fill-none stroke-day-ink"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M32 12A20 20 0 1 1 14.7 42"
+                      class="fill-none stroke-sun"
+                      stroke-width="6"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M32 8v4M56 32h-4M32 56v-4M8 32h4"
+                      class="fill-none stroke-day-ink"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <g
+                      class="origin-[32px_32px] rotate-[240deg] transition-[rotate] delay-500 duration-[1200ms] ease-print armed:rotate-0"
+                      data-testid="catering-clock-hand"
+                    >
+                      <path
+                        d="M32 32V16"
+                        class="fill-none stroke-day-ink"
+                        stroke-width="3.5"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                    <circle cx="32" cy="32" r="3.5" class="fill-day-ink" />
+                  </svg>
+                }
+                @case ('hot') {
+                  <!-- Insulated case, still steaming -->
+                  <svg
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                    class="size-14 overflow-visible sm:size-16"
+                  >
+                    <g
+                      class="fill-none stroke-day-ink/60"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    >
+                      <path
+                        d="M22 18c-5-5 5-8 0-14"
+                        class="origin-center [transform-box:fill-box] motion-safe:animate-steam-rise offscreen:[animation-play-state:paused]"
+                      />
+                      <path
+                        d="M43 18c-5-5 5-8 0-14"
+                        class="origin-center [transform-box:fill-box] motion-safe:animate-steam-rise offscreen:[animation-play-state:paused]"
+                        style="animation-delay: 1200ms"
+                      />
+                    </g>
+                    <g class="stroke-day-ink" stroke-width="2" stroke-linejoin="round">
+                      <path
+                        d="M23 28v-3q0-6 9-6t9 6v3"
+                        class="fill-none"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                      />
+                      <rect
+                        x="8"
+                        y="27"
+                        width="48"
+                        height="33"
+                        rx="8"
+                        class="fill-brand-apron-deep"
+                      />
+                    </g>
+                    <path
+                      d="M11 36h42"
+                      class="fill-none stroke-brand-cream/70"
+                      stroke-width="2"
+                      stroke-dasharray="4 3"
+                    />
+                    <circle
+                      cx="32"
+                      cy="48"
+                      r="7"
+                      class="fill-emblem-red stroke-emblem-brush"
+                      stroke-width="2.5"
+                    />
+                  </svg>
+                }
+              }
+            </div>
+            <h3 class="mt-4 font-display text-[20px] leading-snug text-day-ink">
+              {{ step.title }}
+            </h3>
+            <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+              {{ step.body }}
+            </p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,215 @@
+<section
+  appOnScreen
+  aria-labelledby="catering-info-title"
+  class="pt-20"
+  data-testid="catering-info"
+>
+  <div class="rounded-3xl bg-sky-twilight px-6 py-5 text-night-text sm:px-8">
+    <h2 id="catering-info-title" class="font-display text-[32px] leading-tight sm:text-[40px]">
+      Good to know
+    </h2>
+  </div>
+
+  <!-- Cards: 1 column on phones; from md the pan sizes and delivery span all 3 -->
+  <div class="world-day mt-8 grid gap-4 md:grid-cols-3">
+    <!-- Pan sizes, drawn to scale -->
+    <div appInView class="md:col-span-3">
+      <div [class]="card">
+        <h3 class="flex items-center gap-3 font-display text-[20px] text-day-ink">
+          <!-- Pan -->
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="size-6 shrink-0"
+          >
+            <path d="M3 9h18l-2 9H5L3 9ZM1.5 9h21" />
+          </svg>
+          Pan sizes
+        </h3>
+        <app-pan-sizes class="mx-auto mt-4 max-w-[600px]" />
+        <p class="mt-4 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+          A 4.25 quart pan serves about 8 to 9 people. Bibimbap comes in a full 8.5 quart tray for
+          about 18, or as a half tray.
+        </p>
+      </div>
+    </div>
+
+    <!-- Lead times, with a bar comparing them -->
+    <div appInView>
+      <div [class]="card">
+        <!-- Calendar with the days of notice ringed -->
+        <svg viewBox="15 0 66 64" aria-hidden="true" class="mb-3 h-16 w-auto">
+          <g class="stroke-day-ink" stroke-width="2" stroke-linejoin="round">
+            <rect x="16" y="8" width="64" height="52" rx="7" class="fill-hanbok-white" />
+            <path d="M16 22V15Q16 8 23 8H73Q80 8 80 15V22Z" class="fill-brand-apron-deep" />
+            <path d="M31 3v10M65 3v10" stroke-width="4" stroke-linecap="round" />
+          </g>
+          <g class="fill-day-ink/25">
+            <circle cx="28" cy="32" r="2.8" />
+            <circle cx="40" cy="32" r="2.8" />
+            <circle cx="28" cy="42" r="2.8" />
+            <circle cx="40" cy="42" r="2.8" />
+            <circle cx="52" cy="42" r="2.8" />
+            <circle cx="68" cy="42" r="2.8" />
+            <circle cx="28" cy="52" r="2.8" />
+            <circle cx="40" cy="52" r="2.8" />
+            <circle cx="52" cy="52" r="2.8" />
+          </g>
+          <g class="fill-sun stroke-day-ink" stroke-width="1.5">
+            <circle cx="52" cy="32" r="4" />
+            <circle cx="68" cy="32" r="4" />
+          </g>
+          <circle cx="64" cy="51" r="6" class="fill-sun-set stroke-day-ink" stroke-width="1.5" />
+        </svg>
+        <h3 class="font-display text-[20px] text-day-ink">Notice</h3>
+        <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+          Order at least {{ notice.standardHours }} hours ahead. Orders of
+          {{ price(notice.largeOrderMinor) }} or more need {{ notice.largeOrderHours }} hours.
+        </p>
+        <!-- Both lead times to scale -->
+        <div
+          aria-hidden="true"
+          class="mt-4 grid gap-1.5 font-sans text-[13px] font-bold text-day-ink"
+          [style.grid-template-columns]="
+            notice.standardHours + 'fr ' + notice.largeOrderHours + 'fr'
+          "
+          data-testid="catering-lead-times"
+        >
+          <div>
+            <div
+              class="h-3 origin-left rounded-full bg-sun transition-[scale] delay-300 duration-700 ease-print armed:scale-x-0"
+            ></div>
+            <span class="mt-1 block">{{ notice.standardHours }} h</span>
+          </div>
+          <div>
+            <div
+              class="h-3 origin-left rounded-full bg-sun-set transition-[scale] delay-700 duration-700 ease-print armed:scale-x-0"
+            ></div>
+            <span class="mt-1 block">{{ notice.largeOrderHours }} h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Free tableware -->
+    <div appInView>
+      <div [class]="card" style="transition-delay: 120ms">
+        <!-- Plate, folded napkin and chopsticks -->
+        <svg viewBox="5 0 91 64" aria-hidden="true" class="mb-3 h-16 w-auto">
+          <g class="stroke-day-ink" stroke-width="2" stroke-linejoin="round">
+            <circle cx="34" cy="32" r="28" class="fill-hanbok-white" />
+            <circle cx="34" cy="32" r="18" class="fill-none stroke-hanbok-fold" />
+            <rect x="66" y="8" width="16" height="50" rx="3" class="fill-brand-apron-deep" />
+          </g>
+          <path d="M70 12v42" class="fill-none stroke-brand-cream/60" stroke-width="2" />
+          <g class="fill-kitchen-wood stroke-day-ink" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M84.5 4h4l-1.2 56h-1.8Z" />
+            <path d="M90.5 4h4l-1.8 56h-1.6Z" />
+          </g>
+        </svg>
+        <h3 class="font-display text-[20px] text-day-ink">Free of charge</h3>
+        <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+          {{ freeOfCharge }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Insulated cases -->
+    <div appInView>
+      <div [class]="card" style="transition-delay: 240ms">
+        <!-- Red case with steam still rising -->
+        <svg viewBox="11 0 74 64" aria-hidden="true" class="mb-3 h-16 w-auto overflow-visible">
+          <g class="fill-none stroke-day-ink/60" stroke-width="2.5" stroke-linecap="round">
+            <path
+              d="M24 18c-5-5 5-8 0-14"
+              class="origin-center [transform-box:fill-box] motion-safe:animate-steam-rise offscreen:[animation-play-state:paused]"
+            />
+            <path
+              d="M72 18c-5-5 5-8 0-14"
+              class="origin-center [transform-box:fill-box] motion-safe:animate-steam-rise offscreen:[animation-play-state:paused]"
+              style="animation-delay: 1200ms"
+            />
+          </g>
+          <g class="stroke-day-ink" stroke-width="2" stroke-linejoin="round">
+            <path
+              d="M36 22v-5q0-9 12-9t12 9v5"
+              class="fill-none"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+            <rect x="12" y="21" width="72" height="40" rx="9" class="fill-brand-apron-deep" />
+          </g>
+          <path
+            d="M15 31h66"
+            class="fill-none stroke-brand-cream/70"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle
+            cx="48"
+            cy="46"
+            r="9"
+            class="fill-emblem-red stroke-emblem-brush"
+            stroke-width="3"
+          />
+        </svg>
+        <h3 class="font-display text-[20px] text-day-ink">Kept hot</h3>
+        <p class="mt-2 font-sans text-[15px] leading-relaxed text-day-ink-soft">
+          {{ keptHot }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Delivery fees by distance: the road, then the table -->
+    <div appInView class="md:col-span-3">
+      <div [class]="card">
+        <h3 class="flex items-center gap-3 font-display text-[20px] text-day-ink">
+          <!-- Delivery truck -->
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="size-6 shrink-0"
+          >
+            <path
+              d="M2 6h12v11H2V6ZM14 10h4l4 4v3h-8M6 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM17 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"
+            />
+          </svg>
+          Delivery
+        </h3>
+        <app-delivery-route [fees]="deliveryFees" class="mt-4 mb-2" />
+        <table class="mt-3 w-full border-collapse font-sans text-[15px] text-day-ink">
+          <caption class="pb-1 text-left text-day-ink-soft">
+            Delivery fees by distance
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="py-2 pr-3 text-left font-bold">Distance</th>
+              <th scope="col" class="py-2 text-right font-bold">Fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fee of deliveryFees; track fee.id) {
+              <tr class="border-t border-day-ink/10">
+                <th scope="row" class="py-2 pr-3 text-left font-normal">{{ fee.range }}</th>
+                <td class="py-2 text-right">
+                  {{ price(fee.minor) }}
+                  <span class="whitespace-nowrap">+ {{ deliveryPercent }}% of order</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
