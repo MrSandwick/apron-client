@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { AhjoomahSound } from '../shared/sound/ahjoomah-sound';
 import { todayIso } from './reservation.format';
 import { ReservationsPage } from './reservations';
 
@@ -642,25 +643,48 @@ describe('ReservationsPage companion scene', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  // The flat scene is a full-page backdrop directly inside main, hidden from assistive tech, with no 3D canvas
+  // The flat scene is a full-page backdrop directly inside main, with no 3D canvas
   it('shows the flat scene as a backdrop covering the page and no 3D canvas', async () => {
     const { el } = await setupScene();
     const scene = byId(el, 'reservation-scene')!;
     expect(scene.tagName.toLowerCase()).toBe('app-reservation-scene');
     expect(scene.parentElement).toBe(byId(el, 'reservations-page'));
-    expect(scene.getAttribute('aria-hidden')).toBe('true');
+    expect(scene.getAttribute('aria-hidden')).toBeNull();
     expect(scene.classList.contains('absolute')).toBe(true);
     expect(scene.classList.contains('inset-0')).toBe(true);
     expect(scene.classList.contains('z-0')).toBe(true);
     expect(el.querySelector('app-section-canvas')).toBeNull();
   });
 
-  // The backdrop is decorative: it ignores the pointer and holds no controls, so it cannot block the form
-  it('does not take pointer events or hold any control', async () => {
+  // The backdrop ignores the pointer so it cannot block the form; only its table items opt back in,
+  // and they follow the form in tab order
+  it('lets only the table items take the pointer, after the form', async () => {
     const { el } = await setupScene();
     const scene = byId(el, 'reservation-scene')!;
     expect(scene.classList.contains('pointer-events-none')).toBe(true);
-    expect(scene.querySelector('button, input, select, a, [tabindex]')).toBeNull();
+    const controls = Array.from(scene.querySelectorAll('[tabindex]'));
+    expect(controls.length).toBeGreaterThan(0);
+    expect(controls.every((c) => c.hasAttribute('data-item'))).toBe(true);
+    const card = el.querySelector('app-details-step')!;
+    expect(card.compareDocumentPosition(scene) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // Sound is opt-in: the page offers the same toggle as the home hero, starting off
+  it('offers an opt-in sound toggle that starts off', async () => {
+    const { el } = await setupScene();
+    const toggle = byId(el, 'sound-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  // The dining-room background is requested while the page is open and released on leaving
+  it('asks for the room ambience and releases it when the page goes', async () => {
+    const ambience = vi.spyOn(AhjoomahSound.prototype, 'ambience');
+    const { fixture } = await setupScene();
+    await fixture.whenStable();
+    expect(ambience).toHaveBeenCalledWith(true, 'room');
+    fixture.destroy();
+    expect(ambience).toHaveBeenCalledWith(false, 'room');
+    ambience.mockRestore();
   });
 
   // The heading and card sit in a wrapper above the backdrop, so the form is the main object of the page

@@ -1,10 +1,12 @@
-<!-- Korean soju-house dining room behind the booking card. Four [data-layer]s, far to near: soft bokeh,
+<!-- Korean soju-house dining room around the booking card. Four [data-layer]s, far to near: soft bokeh,
      an out-of-focus room of lamp-lit tables, brass pendant lights, and the walnut table in front
-     with the RESERVED card, a rice bowl, a stew pot and soju. Each layer drifts with
+     with the RESERVED card, a glass of water, a stew pot and soju. Each layer drifts with
      the scroll and the cursor by its data-depth; its [data-intro] child and the pieces inside it
-     pop in on entry. Without motion everything stays drawn and lit -->
+     pop in on entry. Without motion everything stays drawn and lit.
+     Every [data-item] on the table is a button: only its [data-item-body] and [data-fx] pieces move
+     on a click, and its [data-shadow] stays on the wood -->
 <div class="relative size-full bg-linear-to-b from-dine-shadow via-dine-wall to-dine-wall">
-  <!-- Shared gradients for the lights and the card face -->
+  <!-- Shared gradients for the lights, the card face and steel -->
   <svg class="absolute size-0" aria-hidden="true">
     <defs>
       <radialGradient id="rs-bokeh-amber">
@@ -36,7 +38,7 @@
   </svg>
 
   <!-- Far layer: out-of-focus lights across the room -->
-  <div data-layer="bokeh" data-depth="0" class="absolute -inset-[10%]">
+  <div data-layer="bokeh" data-depth="0" aria-hidden="true" class="absolute -inset-[10%]">
     <div data-intro class="size-full">
       <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" class="size-full overflow-visible blur-[3px]">
         @for (disc of bokeh; track $index) {
@@ -57,6 +59,7 @@
   <div
     data-layer="room"
     data-depth="0.15"
+    aria-hidden="true"
     class="absolute -inset-x-[6%] bottom-[150px] h-[220px] sm:bottom-[190px] lg:bottom-[clamp(250px,calc(38vh-40px),380px)] lg:h-[clamp(260px,36vh,380px)]"
   >
     <div data-intro class="size-full">
@@ -75,7 +78,7 @@
   </div>
 
   <!-- Brass pendant lights hanging from the ceiling, each throwing a pool of light on the wall -->
-  <div data-layer="pendants" data-depth="0.35" class="absolute -inset-x-[4%] top-0 h-[60%]">
+  <div data-layer="pendants" data-depth="0.35" aria-hidden="true" class="absolute -inset-x-[4%] top-0 h-[60%]">
     <div data-intro class="size-full">
       @for (p of pendants; track p.cls) {
         <div data-pendant [class]="'absolute ' + p.cls">
@@ -109,117 +112,275 @@
   >
     <div data-intro class="relative size-full">
       <!-- Night-coloured skirt below the table, so moving the layer never shows the room behind it -->
-      <div class="absolute inset-x-0 top-full h-28 bg-linear-to-b from-black/70 to-sky-night"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 top-full h-28 bg-linear-to-b from-black/70 to-sky-night"></div>
 
       <!-- Tabletop: walnut that darkens toward the viewer, with planks converging on the back -->
-      <div class="absolute inset-x-0 top-0 h-[calc(100%-14px)] bg-linear-to-b from-dine-walnut to-dine-walnut-dark"></div>
-      <svg viewBox="0 0 1600 300" preserveAspectRatio="none" class="absolute inset-x-0 top-0 h-[calc(100%-14px)] w-full">
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[calc(100%-14px)] bg-linear-to-b from-dine-walnut to-dine-walnut-dark"></div>
+      <svg viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true" class="absolute inset-x-0 top-0 h-[calc(100%-14px)] w-full">
         @for (x of planks; track x) {
           <path [attr.d]="'M800 -700L' + x + ' 300'" class="fill-none stroke-black/22" stroke-width="3" />
         }
       </svg>
       <!-- Light from the lanterns catching the back of the tabletop, fading toward the viewer -->
-      <div class="absolute inset-x-0 top-0 h-[40%] bg-linear-to-b from-brand-amber/22 to-transparent"></div>
-      <div class="absolute inset-x-0 top-0 h-[3px] bg-brand-amber/45"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[40%] bg-linear-to-b from-brand-amber/22 to-transparent"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[3px] bg-brand-amber/45"></div>
 
       <!-- Front edge: the thickness of the table -->
-      <div class="absolute inset-x-0 bottom-0 h-[14px] border-t border-dine-flame/25 bg-dine-walnut"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[14px] border-t border-dine-flame/25 bg-dine-walnut"></div>
 
       <!-- Lantern light pooling on the wood under the right-hand setting -->
-      <div data-pool class="absolute top-0 right-[6%] h-[80%] w-[44%]">
+      <div data-pool aria-hidden="true" class="absolute top-0 right-[6%] h-[80%] w-[44%]">
         <div
           data-glow
           class="size-full bg-[radial-gradient(ellipse_at_45%_40%,rgb(255_207_122/0.3),transparent_65%)]"
         ></div>
       </div>
 
-      <!-- Left setting: a wrapper the same size as the SVG pieces, so the CSS card and the SVG items
-           share one coordinate box. The RESERVED card is a real 3D tent in CSS (see below) -->
-      <div class="absolute bottom-[calc(14px+24px)] lg:bottom-[calc(14px+40px)] left-[calc(3%+60px)] w-[50vw] max-w-[520px] sm:w-[52vw] lg:left-[calc(1%+68px)] lg:w-[min(36vw,680px)] lg:max-w-none aspect-[520/320]">
-        <svg viewBox="0 0 520 320" class="absolute inset-0 size-full overflow-visible">
-        <!-- Kimchi on a small plate, at the back -->
-        <g transform="translate(424 232) scale(0.75)">
-          <g data-prop data-order="3" class="opacity-90">
-            <ellipse data-shadow cx="10" cy="9" rx="56" ry="11" class="fill-black/40 blur-[2px]" />
-            <ellipse cx="0" cy="0" rx="52" ry="13" class="fill-dusk-card" />
-            <ellipse cx="0" cy="-2" rx="42" ry="9" class="fill-brand-cream" />
-            <path d="M-30 -3q8-14 20-8q8-10 22-2q12-6 20 6q-10 10-26 8q-20 6-36-4z" class="fill-brand-chili" />
-            <path d="M-18 -8l6 4M-2 -10l6 5M14 -8l6 4" class="stroke-brand-apron-deep" stroke-width="2" stroke-linecap="round" />
-            <circle cx="-8" cy="-9" r="1.4" class="fill-brand-cream" />
-            <circle cx="10" cy="-11" r="1.4" class="fill-brand-cream" />
-          </g>
-        </g>
-        <!-- Steel water cup behind the card's right shoulder: tapered body, bright rim, cool highlights -->
-        <g transform="translate(338 246) scale(1.2)">
-          <g data-prop data-order="2" class="opacity-95">
-            <ellipse data-shadow cx="8" cy="2" rx="32" ry="5" class="fill-black/45 blur-[3px]" />
-            <path d="M-22 0L-25 -96H25L22 0Z" class="fill-sky-dawn" />
-            <path d="M-25 -96H25L24 -84H-24Z" class="fill-white/45" />
-            <path d="M-17 -86L-14 -6" class="stroke-white/70" stroke-width="4" stroke-linecap="round" />
-            <path d="M13 -86L11 -6" class="stroke-black/25" stroke-width="6" stroke-linecap="round" />
-            <ellipse cx="0" cy="-96" rx="25" ry="5" class="fill-sky-dawn" />
-            <ellipse cx="0" cy="-96" rx="20" ry="3.4" class="fill-dine-shadow/75" />
-          </g>
-        </g>
-        <!-- Steel chopsticks and a long spoon lying at an angle in front, with their shadows -->
-        <g data-prop data-order="7" data-slide>
-          <!-- Steel sujeo lying on the table: drawn along +x, then turned so the steel gradient runs
-               across each piece's width -->
-          <g transform="translate(322 312) rotate(-10) scale(1.08)">
-            <!-- Two flat chopsticks, wider at the top end, with engraved bands there -->
-            @for (dy of [0, 7]; track dy) {
-              <g [attr.transform]="'translate(' + dy / 2 + ' ' + dy + ')'">
-                <path d="M0 -1.3L128 -2.6L128 2.6L0 1.3Z" fill="url(#rs-steel)" />
-                <path d="M110 -2.4V2.4M114 -2.5V2.5M118 -2.5V2.5" class="stroke-dine-shadow/40" stroke-width="0.8" />
-                <path d="M2 -0.6L126 -1.4" class="stroke-white/60" stroke-width="0.7" stroke-linecap="round" />
+      <!-- Left setting: a wrapper the same size as the SVG pieces, so the CSS card, the hand and the
+           SVG items share one coordinate box. The RESERVED card is a real 3D tent in CSS (see below) -->
+      <div
+        data-setting="left"
+        class="absolute bottom-[calc(14px+24px)] lg:bottom-[calc(14px+40px)] left-[calc(3%+60px)] w-[50vw] max-w-[520px] sm:w-[52vw] lg:left-[calc(1%+68px)] lg:w-[min(36vw,680px)] lg:max-w-none aspect-[520/320]"
+      >
+        <svg
+          viewBox="0 0 520 320"
+          role="group"
+          aria-label="Left side of the table: kimchi, water glass and utensils"
+          class="absolute inset-0 size-full overflow-visible"
+        >
+          <!-- Kimchi on a small plate at the back, above the card so the booking card never covers it -->
+          <g transform="translate(250 92) scale(0.68)">
+            <g
+              data-prop
+              data-order="3"
+              data-item="kimchi"
+              role="button"
+              tabindex="0"
+              aria-label="Kimchi plate, tap to hop"
+              class="opacity-90"
+              [class]="ui.item"
+              (click)="tap('kimchi')"
+              (keydown.enter)="tap('kimchi')"
+              (keydown.space)="$event.preventDefault(); tap('kimchi')"
+            >
+              <path data-hit d="M-20 -6H20" stroke-linecap="round" [class]="ui.hit" />
+              <ellipse data-shadow cx="10" cy="9" rx="56" ry="11" class="pointer-events-none fill-black/40 blur-[2px]" />
+              <g [class]="ui.hover">
+                <g data-item-body>
+                  <ellipse cx="0" cy="0" rx="52" ry="13" class="fill-dusk-card" />
+                  <ellipse cx="0" cy="-2" rx="42" ry="9" class="fill-brand-cream" />
+                  <path d="M-30 -3q8-14 20-8q8-10 22-2q12-6 20 6q-10 10-26 8q-20 6-36-4z" class="fill-brand-chili" />
+                  <path d="M-18 -8l6 4M-2 -10l6 5M14 -8l6 4" class="stroke-brand-apron-deep" stroke-width="2" stroke-linecap="round" />
+                  <circle cx="-8" cy="-9" r="1.4" class="fill-brand-cream" />
+                  <circle cx="10" cy="-11" r="1.4" class="fill-brand-cream" />
+                </g>
               </g>
-            }
-            <!-- Long flat spoon: oval bowl at the front, a thin handle widening to its end -->
-            <g transform="translate(-4 20)">
-              <path d="M25 -1.3L132 -2.4Q136 0 132 2.4L25 1.3Z" fill="url(#rs-steel)" />
-              <path d="M118 -2.2V2.2M122 -2.3V2.3" class="stroke-dine-shadow/40" stroke-width="0.8" />
-              <ellipse cx="13" cy="0" rx="14" ry="8.5" fill="url(#rs-steel)" />
-              <ellipse cx="12" cy="0.7" rx="10.5" ry="5.8" class="fill-[color-mix(in_srgb,var(--color-sky-dawn),black_22%)]" />
-              <ellipse cx="8" cy="-2.4" rx="4" ry="1.4" class="fill-white/70" />
-              <path d="M28 -0.5L130 -1.2" class="stroke-white/55" stroke-width="0.6" stroke-linecap="round" />
+              <ellipse data-focus cx="0" cy="-3" rx="64" ry="25" [class]="ui.ring" />
             </g>
           </g>
-        </g>
-      </svg>
+          <!-- Tall iced water with a lemon slice behind the card's right shoulder, in the same flat
+               style as the soju glasses -->
+          <g transform="translate(272 246) scale(1.2)">
+            <g
+              data-prop
+              data-order="2"
+              data-item="water"
+              role="button"
+              tabindex="0"
+              aria-label="Water glass, tap to clink"
+              [class]="ui.item"
+              (click)="tap('water')"
+              (keydown.enter)="tap('water')"
+              (keydown.space)="$event.preventDefault(); tap('water')"
+            >
+              <path data-hit d="M0 -20V-72" stroke-linecap="round" [class]="ui.hit" />
+              <ellipse data-shadow cx="8" cy="1" rx="31" ry="5.5" class="pointer-events-none fill-black/40 blur-[2px]" />
+              <g [class]="ui.hover">
+                <g data-item-body>
+                  <!-- Tumbler, wider at the top, with pale blue water -->
+                  <path d="M-27 -92L-21 -5Q-20 1 -13 1H13Q20 1 21 -5L27 -92Z" class="fill-white/12 stroke-brand-cream/70" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M-24.5 -62H24.5L20.5 -10H-20.5Z" class="fill-[color-mix(in_srgb,var(--color-sky-dawn),white_15%)] opacity-60" />
+                  <ellipse cx="0" cy="-62" rx="24.5" ry="3.6" class="fill-white/35 stroke-white/80" stroke-width="1" />
+                  <!-- Three ice cubes -->
+                  <g data-fx="ice">
+                    <rect x="-19" y="-71" width="19" height="18" rx="5" transform="rotate(-14 -9.5 -62)" class="fill-white/50 stroke-white" stroke-width="1.6" />
+                    <path d="M-15 -66H-7" class="stroke-white" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                  <g data-fx="ice">
+                    <rect x="2" y="-66" width="18" height="17" rx="5" transform="rotate(18 11 -57.5)" class="fill-white/40 stroke-white" stroke-width="1.6" />
+                    <path d="M8 -62L15 -60" class="stroke-white" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                  <g data-fx="ice">
+                    <rect x="-10" y="-44" width="17" height="16" rx="4.5" transform="rotate(9 -1.5 -36)" class="fill-white/30 stroke-white/85" stroke-width="1.4" />
+                    <path d="M-6 -40H0" class="stroke-white/85" stroke-width="1.8" stroke-linecap="round" />
+                  </g>
+                  <!-- Thick base, highlight and rim -->
+                  <path d="M-20.7 -10H20.7L20.3 -5Q19.5 -0.5 13 -0.5H-13Q-19.5 -0.5 -20.3 -5Z" class="fill-white/45" />
+                  <path d="M18 -82L14.5 -20" class="stroke-white/50" stroke-width="4" stroke-linecap="round" />
+                  <ellipse cx="0" cy="-92" rx="27" ry="4.6" class="fill-none stroke-brand-cream" stroke-width="2" />
+                  <!-- Lemon slice on the rim -->
+                  <g transform="translate(-26 -93) rotate(-18)">
+                    <circle r="15" class="fill-bap-yolk" />
+                    <circle r="11.5" class="fill-brand-cream" />
+                    <circle r="9.5" class="fill-sun" />
+                    <path d="M0 -9.5V9.5M-8.2 -4.8L8.2 4.8M-8.2 4.8L8.2 -4.8" class="stroke-brand-cream" stroke-width="1.4" />
+                    <circle r="2" class="fill-brand-cream" />
+                  </g>
+                </g>
+              </g>
+              <ellipse data-focus cx="-4" cy="-50" rx="42" ry="64" [class]="ui.ring" />
+            </g>
+          </g>
+          <!-- Steel chopsticks and a long spoon lying at an angle in front, with their shadows -->
+          <g
+            data-prop
+            data-order="6"
+            data-slide
+            data-item="utensils"
+            role="button"
+            tabindex="0"
+            aria-label="Chopsticks and spoon, tap to rattle"
+            [class]="ui.item"
+            (click)="tap('utensils')"
+            (keydown.enter)="tap('utensils')"
+            (keydown.space)="$event.preventDefault(); tap('utensils')"
+          >
+            <path data-hit d="M345 320L440 303" stroke-linecap="round" [class]="ui.hit" />
+            <g data-shadow class="pointer-events-none">
+              <path transform="translate(322 312) rotate(-10) scale(1.08)" d="M6 8L130 9M4 25H132" class="fill-none stroke-black/30 blur-[2px]" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <g [class]="ui.hover">
+              <g data-item-body>
+                <!-- Steel sujeo lying on the table: drawn along +x, then turned so the steel gradient
+                     runs across each piece's width -->
+                <g transform="translate(322 312) rotate(-10) scale(1.08)">
+                  <!-- Two flat chopsticks, wider at the top end, with engraved bands there -->
+                  @for (dy of [0, 7]; track dy) {
+                    <g [attr.transform]="'translate(' + dy / 2 + ' ' + dy + ')'">
+                      <g data-fx="rattle">
+                        <path d="M0 -1.3L128 -2.6L128 2.6L0 1.3Z" fill="url(#rs-steel)" />
+                        <path d="M110 -2.4V2.4M114 -2.5V2.5M118 -2.5V2.5" class="stroke-dine-shadow/40" stroke-width="0.8" />
+                        <path d="M2 -0.6L126 -1.4" class="stroke-white/60" stroke-width="0.7" stroke-linecap="round" />
+                      </g>
+                    </g>
+                  }
+                  <!-- Long flat spoon: oval bowl at the front, a thin handle widening to its end -->
+                  <g transform="translate(-4 20)">
+                    <g data-fx="rattle">
+                      <path d="M25 -1.3L132 -2.4Q136 0 132 2.4L25 1.3Z" fill="url(#rs-steel)" />
+                      <path d="M118 -2.2V2.2M122 -2.3V2.3" class="stroke-dine-shadow/40" stroke-width="0.8" />
+                      <ellipse cx="13" cy="0" rx="14" ry="8.5" fill="url(#rs-steel)" />
+                      <ellipse cx="12" cy="0.7" rx="10.5" ry="5.8" class="fill-[color-mix(in_srgb,var(--color-sky-dawn),black_22%)]" />
+                      <ellipse cx="8" cy="-2.4" rx="4" ry="1.4" class="fill-white/70" />
+                      <path d="M28 -0.5L130 -1.2" class="stroke-white/55" stroke-width="0.6" stroke-linecap="round" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+            <ellipse data-focus cx="390" cy="311" rx="88" ry="30" transform="rotate(-10 390 311)" [class]="ui.ring" />
+          </g>
+        </svg>
+
+        <!-- Back layer of the hand that brings the card: the three fingers that go behind it. Shown
+             only while the hand is placing the card -->
+        <div data-hand="back" aria-hidden="true" class="pointer-events-none invisible absolute inset-0">
+          <svg viewBox="0 0 520 320" class="size-full overflow-visible">
+            <!-- Drawn in a space where the card's top edge runs from (157 645) to (655 607) -->
+            <g transform="translate(5.7 144.6) rotate(3.2) scale(0.39) translate(-157 -645)">
+              <path d="M410 455C450 475 482 505 489 543C494 582 483 626 470 654C463 668 448 666 446 652C446 620 450 580 438 545L395 480Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)] stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
+              <path d="M375 465C418 485 452 515 461 553C467 598 458 646 446 677C439 693 423 690 421 674C424 640 429 602 418 566L370 500Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)] stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
+              <path d="M318 523C350 532 371 560 378 598C383 634 376 660 381 684C387 703 408 703 415 685C425 655 429 622 427 594C425 552 415 515 392 482L345 485Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)] stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
+            </g>
+          </svg>
+        </div>
+
         <!-- RESERVED tent card, a CSS 3D tent: two panels meet at a top ridge and lean apart like an
              open book. The whole tent is turned so its right side recedes and the back panel shows as a
              dark wedge on the left. The front panel carries the text and follows the perspective -->
         <div
           data-prop
-          data-order="5"
-          class="absolute [perspective:1000px]"
-          style="left: 9%; bottom: 4%; width: 46%; height: 50%"
+          data-carried
+          data-item="card"
+          role="button"
+          tabindex="0"
+          aria-label="Reserved card, tap to wiggle"
+          class="absolute bottom-[4%] left-[4%] h-[50%] w-[46%]"
+          [class]="ui.item"
+          (click)="tap('card')"
+          (keydown.enter)="tap('card')"
+          (keydown.space)="$event.preventDefault(); tap('card')"
         >
-          <div data-shadow class="absolute -bottom-[4%] left-[-2%] h-[16%] w-[104%] bg-[radial-gradient(ellipse_at_46%_30%,rgb(0_0_0/0.42),transparent_68%)]"></div>
-          <div class="absolute inset-0 transform-3d" style="transform: rotateX(-6deg) rotateY(36deg)">
-            <!-- Back panel, leaning away from the viewer: only its edge and shadow side show -->
-            <div
-              class="absolute inset-x-0 top-0 h-full origin-top rounded-[3px] bg-dine-paper-shade"
-              style="transform: rotateX(-22deg)"
-            ></div>
-            <!-- Front panel, leaning toward the viewer from the same ridge -->
-            <div
-              class="absolute inset-x-0 top-0 h-full origin-top overflow-hidden rounded-[3px] bg-[linear-gradient(to_bottom,var(--color-brand-cream),var(--color-dine-paper-shade))] shadow-lg"
-              style="transform: rotateX(22deg)"
-            >
-              <div class="absolute inset-x-0 top-0 h-[3px] bg-white/80"></div>
-              <div class="absolute inset-[9%] border border-sky-evening/35"></div>
-              <div class="absolute inset-0 flex flex-col items-center justify-center gap-[4%] text-sky-evening">
-                <p class="font-sans text-[clamp(10px,2.9vw,21px)] font-bold tracking-[0.14em]">RESERVED</p>
-                <div class="flex items-center gap-[3%]">
-                  <span class="h-[2px] w-[18%] bg-brand-amber"></span>
-                  <span class="size-[0.6em] rotate-45 bg-brand-amber"></span>
-                  <span class="h-[2px] w-[18%] bg-brand-amber"></span>
+          <div data-shadow class="pointer-events-none absolute -bottom-[4%] left-[-2%] h-[16%] w-[104%] bg-[radial-gradient(ellipse_at_46%_30%,rgb(0_0_0/0.42),transparent_68%)]"></div>
+          <div class="absolute inset-0" [class]="ui.hover">
+            <div data-item-body class="absolute inset-0 [perspective:1000px]">
+              <div class="absolute inset-0 transform-3d" style="transform: rotateX(-6deg) rotateY(36deg)">
+                <!-- Back panel, leaning away from the viewer: only its edge and shadow side show -->
+                <div
+                  class="absolute inset-x-0 top-0 h-full origin-top rounded-[3px] bg-dine-paper-shade"
+                  style="transform: rotateX(-22deg)"
+                ></div>
+                <!-- Front panel, leaning toward the viewer from the same ridge -->
+                <div
+                  class="absolute inset-x-0 top-0 h-full origin-top overflow-hidden rounded-[3px] bg-[linear-gradient(to_bottom,var(--color-brand-cream),var(--color-dine-paper-shade))] shadow-lg"
+                  style="transform: rotateX(22deg)"
+                >
+                  <div class="absolute inset-x-0 top-0 h-[3px] bg-white/80"></div>
+                  <div class="absolute inset-[9%] border border-sky-evening/35"></div>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center gap-[4%] text-sky-evening">
+                    <p class="font-sans text-[clamp(10px,2.9vw,21px)] font-bold tracking-[0.14em]">RESERVED</p>
+                    <div class="flex items-center gap-[3%]">
+                      <span class="h-[2px] w-[18%] bg-brand-amber"></span>
+                      <span class="size-[0.6em] rotate-45 bg-brand-amber"></span>
+                      <span class="h-[2px] w-[18%] bg-brand-amber"></span>
+                    </div>
+                    <p class="font-kr text-[clamp(8px,2.3vw,16px)] font-bold tracking-[0.25em] text-sky-evening/80">예약석</p>
+                  </div>
                 </div>
-                <p class="font-kr text-[clamp(8px,2.3vw,16px)] font-bold tracking-[0.25em] text-sky-evening/80">예약석</p>
               </div>
             </div>
           </div>
+          <!-- Keyboard focus ring around the card -->
+          <svg
+            data-focus
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-[7%] -left-[7%] h-[114%] w-[114%] overflow-visible opacity-0 group-focus-visible/item:opacity-100"
+          >
+            <rect x="1" y="1" width="98" height="98" rx="12" class="fill-none stroke-brand-amber [stroke-width:3px] [vector-effect:non-scaling-stroke]" />
+          </svg>
+        </div>
+
+        <!-- Front layer of the hand in flat colour: thumb over the card, the back of the hand, little
+             finger and Ahjoomah's hanbok sleeve. The hand never bends, so its pieces stay joined -->
+        <div data-hand="front" aria-hidden="true" class="pointer-events-none invisible absolute inset-0">
+          <svg viewBox="0 0 520 320" class="size-full overflow-visible">
+            <g transform="translate(5.7 144.6) rotate(3.2) scale(0.39) translate(-157 -645)">
+              <!-- Shadow the thumb casts on the card; it fades as the hand lifts away -->
+              <path data-hand-shadow d="M298 640C310 676 328 700 352 704" class="fill-none stroke-kitchen-wood/30 blur-[3px]" stroke-width="16" stroke-linecap="round" />
+              <path d="M275 345C312 358 380 384 430 408C462 428 502 455 521 483C533 506 540 533 548 552C551 564 541 570 532 564C519 553 509 533 498 518C487 504 470 497 455 481C440 497 420 510 396 516C370 523 345 528 318 524C318 546 342 567 356 591C369 613 380 640 379 662C378 683 365 697 350 695C335 692 325 672 312 646C296 616 267 587 241 558C216 526 200 490 183 454C176 420 220 350 275 345Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)]" />
+              <!-- One shade along the underside and a light edge on top -->
+              <path d="M183 454C200 490 216 526 241 558C267 587 296 616 312 646C325 672 335 692 350 695C346 668 335 640 316 613C290 578 252 548 232 515C215 488 204 462 202 436Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-kitchen-wood)_34%)]" />
+              <path d="M455 481C470 497 487 504 498 518C509 533 519 553 532 564C530 545 517 520 500 503C488 492 470 488 455 481Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-kitchen-wood)_34%)]" />
+              <path d="M290 358C340 375 395 398 432 418" class="fill-none stroke-white/55" stroke-width="5" stroke-linecap="round" />
+              <!-- Outlines, finger lines and the two nails that show -->
+              <g class="fill-none stroke-wood-walnut" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M275 345C312 358 380 384 430 408C462 428 502 455 521 483C533 506 540 533 548 552C551 564 541 570 532 564C519 553 509 533 498 518C487 504 470 497 455 481" />
+                <path d="M318 524C318 546 342 567 356 591C369 613 380 640 379 662C378 683 365 697 350 695C335 692 325 672 312 646C296 616 267 587 241 558C216 526 200 490 183 454" />
+                <path d="M392 482C415 515 425 552 427 594M426 498C444 514 456 532 461 553M462 492C476 507 486 524 489 543" />
+                <path d="M353 649C363 661 367 676 361 691M530 538C536 545 542 552 545 559" stroke-width="3.5" />
+              </g>
+              <!-- Plain sleeve with one fold of shade, running far off the left edge -->
+              <path d="M246 296C240 264 230 242 212 222C160 168 80 100 20 30C-90 -90 -260 -230 -420 -330L-1500 -900V-380L-250 200C-120 300 -40 372 18 400C50 428 95 436 138 418C150 370 190 322 246 296Z" class="fill-brand-cream" />
+              <path d="M138 418C95 436 50 428 18 400C-40 372 -120 300 -250 200L-1500 -380V-470L-230 150C-90 255 -10 345 42 372C75 390 110 390 150 378Z" class="fill-dine-paper-shade" />
+              <path d="M246 296C240 264 230 242 212 222C160 168 80 100 20 30C-90 -90 -260 -230 -420 -330L-1500 -900M-1500 -380L-250 200C-120 300 -40 372 18 400C50 428 95 436 138 418" class="fill-none stroke-wood-walnut" stroke-width="4.5" stroke-linecap="round" />
+              <!-- Red cuff band in the apron's colour -->
+              <path d="M135 418C150 370 192 320 245 292C264 303 280 320 289 340C242 364 205 402 183 458C164 456 144 440 135 418Z" class="fill-brand-apron" />
+              <path d="M155 436C177 392 220 346 275 320L289 340C242 364 205 402 183 458C173 454 163 446 155 436Z" class="fill-brand-apron-deep" />
+              <path d="M135 418C150 370 192 320 245 292C264 303 280 320 289 340C242 364 205 402 183 458C164 456 144 440 135 418Z" class="fill-none stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
+            </g>
+          </svg>
         </div>
       </div>
 
@@ -227,74 +388,178 @@
            and two glasses in front. The essentials sit at the outer end, clear of the booking card -->
       <svg
         viewBox="0 0 520 320"
+        role="group"
+        aria-label="Right side of the table: soju bottle, stew pot, spinach and soju glasses"
         class="absolute right-[calc(3%+60px)] bottom-[calc(14px+24px)] lg:bottom-[calc(14px+40px)] w-[50vw] max-w-[520px] overflow-visible sm:w-[52vw] lg:right-[calc(2%+60px)] lg:w-[min(36vw,680px)] lg:max-w-none"
       >
         <!-- Warm light from the pot, behind everything else in the setting -->
-        <g data-stew-glow>
+        <g data-stew-glow aria-hidden="true">
           <g data-glow>
             <circle cx="320" cy="220" r="240" fill="url(#rs-warm-glow)" />
           </g>
         </g>
         <!-- Soju bottle at the back, tall: green glass, cream label with a red seal, no lettering -->
         <g transform="translate(436 240) scale(2.8)">
-          <g data-prop data-order="1" class="opacity-95">
-            <ellipse data-shadow cx="4" cy="1" rx="14" ry="2.5" class="fill-black/40 blur-[1.5px]" />
-            <path d="M-11 0V-44q0-7 6-11v-19h10v19q6 4 6 11V0z" class="fill-brand-bottle" />
-            <rect x="-6" y="-80" width="12" height="6" rx="1.5" class="fill-brand-leaf" />
-            <path d="M-8.4 -46q1-4 3-6" class="fill-none stroke-white/40" stroke-width="1.5" stroke-linecap="round" />
-            <path d="M-8 -6V-40" class="stroke-white/20" stroke-width="2" stroke-linecap="round" />
-            <rect x="-6" y="-35" width="12" height="22" rx="1.5" class="fill-brand-cream" />
-            <circle cx="0" cy="-24" r="3" class="fill-brand-apron" />
-            <path d="M-3.5 -17h7M-3.5 -31h7" class="stroke-brand-muted" stroke-width="1" />
+          <g
+            data-prop
+            data-order="1"
+            data-item="bottle"
+            role="button"
+            tabindex="0"
+            aria-label="Soju bottle, tap to rock it"
+            class="opacity-95"
+            [class]="ui.item"
+            (click)="tap('bottle')"
+            (keydown.enter)="tap('bottle')"
+            (keydown.space)="$event.preventDefault(); tap('bottle')"
+          >
+            <path data-hit d="M0 -12V-84" stroke-linecap="round" [class]="ui.hit" />
+            <ellipse data-shadow cx="4" cy="1" rx="14" ry="2.5" class="pointer-events-none fill-black/40 blur-[1.5px]" />
+            <g [class]="ui.hover">
+              <g data-item-body>
+                <path d="M-11 0V-44q0-7 6-11v-19h10v19q6 4 6 11V0z" class="fill-brand-bottle" />
+                <rect x="-6" y="-80" width="12" height="6" rx="1.5" class="fill-brand-leaf" />
+                <!-- Bubbles that rise through the soju on a click: small and green-tinted, and drawn
+                     before the glass shine and the label so they stay inside the bottle -->
+                <g class="pointer-events-none fill-white/10 stroke-[color-mix(in_srgb,var(--color-brand-leaf),white_55%)]" stroke-width="0.45">
+                  <g data-fx="fizz" class="opacity-0"><circle cx="-8.2" cy="-6" r="1.2" /></g>
+                  <g data-fx="fizz" class="opacity-0"><circle cx="8" cy="-5" r="1" /></g>
+                  <g data-fx="fizz" class="opacity-0"><circle cx="-2" cy="-5" r="0.8" /></g>
+                  <g data-fx="fizz" class="opacity-0"><circle cx="7.4" cy="-10" r="0.65" /></g>
+                  <g data-fx="fizz" class="opacity-0"><circle cx="3" cy="-7" r="1.1" /></g>
+                  <g data-fx="fizz" class="opacity-0"><circle cx="-7.6" cy="-11" r="0.65" /></g>
+                  <g data-fx="fizz" class="opacity-0"><circle cx="8.6" cy="-8" r="0.8" /></g>
+                </g>
+                <!-- Shine on the glass, then the label on the outside -->
+                <path d="M-8.4 -46q1-4 3-6" class="fill-none stroke-white/40" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M-8 -6V-40" class="stroke-white/20" stroke-width="2" stroke-linecap="round" />
+                <rect x="-6" y="-35" width="12" height="22" rx="1.5" class="fill-brand-cream" />
+                <circle cx="0" cy="-24" r="3" class="fill-brand-apron" />
+                <path d="M-3.5 -17h7M-3.5 -31h7" class="stroke-brand-muted" stroke-width="1" />
+              </g>
+            </g>
+            <ellipse data-focus cx="0" cy="-41" rx="18" ry="50" [class]="ui.ring" />
           </g>
         </g>
         <!-- Stone pot of stew in the middle: wide rim, red broth with tofu and scallion, steam -->
         <g transform="translate(286 298) scale(1.55) translate(-200 -262)">
-          <g data-prop data-order="4">
-            <ellipse data-shadow cx="212" cy="268" rx="78" ry="9" class="fill-black/40 blur-[3px]" />
-            <rect x="128" y="204" width="14" height="10" rx="3" class="fill-dine-shadow" />
-            <rect x="258" y="204" width="14" height="10" rx="3" class="fill-dine-shadow" />
-            <path d="M136 200h128q2 46-30 62q-34 10-68 0q-32-16-30-62z" class="fill-dine-shadow" />
-            <path d="M146 214Q150 244 172 256" class="fill-none stroke-white/15" stroke-width="3" stroke-linecap="round" />
-            <ellipse cx="200" cy="200" rx="66" ry="11" class="fill-dine-walnut-dark" />
-            <ellipse cx="200" cy="200" rx="58" ry="8" class="fill-brand-chili" />
-            <rect x="176" y="194" width="16" height="9" rx="2" class="fill-brand-cream/90" />
-            <rect x="206" y="197" width="14" height="8" rx="2" class="fill-brand-cream/90" />
-            <path d="M160 200h10M228 201h12M196 204h8" class="stroke-brand-leaf" stroke-width="3" stroke-linecap="round" />
-            <g class="fill-none stroke-brand-cream/55" stroke-width="4" stroke-linecap="round">
-              <path data-steam d="M172 188c-9-14 9-24 0-40" />
-              <path data-steam d="M200 186c-9-14 9-24 0-40" />
-              <path data-steam d="M228 188c-9-14 9-24 0-40" />
+          <g
+            data-prop
+            data-order="4"
+            data-item="stew"
+            role="button"
+            tabindex="0"
+            aria-label="Stew pot, tap to make it bubble"
+            [class]="ui.item"
+            (click)="tap('stew')"
+            (keydown.enter)="tap('stew')"
+            (keydown.space)="$event.preventDefault(); tap('stew')"
+          >
+            <path data-hit d="M170 228H230" stroke-linecap="round" [class]="ui.hit" />
+            <ellipse data-shadow cx="212" cy="268" rx="78" ry="9" class="pointer-events-none fill-black/40 blur-[3px]" />
+            <g [class]="ui.hover">
+              <g data-item-body>
+                <rect x="128" y="204" width="14" height="10" rx="3" class="fill-dine-shadow" />
+                <rect x="258" y="204" width="14" height="10" rx="3" class="fill-dine-shadow" />
+                <path d="M136 200h128q2 46-30 62q-34 10-68 0q-32-16-30-62z" class="fill-dine-shadow" />
+                <path d="M146 214Q150 244 172 256" class="fill-none stroke-white/15" stroke-width="3" stroke-linecap="round" />
+                <ellipse cx="200" cy="200" rx="66" ry="11" class="fill-dine-walnut-dark" />
+                <ellipse cx="200" cy="200" rx="58" ry="8" class="fill-brand-chili" />
+                <rect x="176" y="194" width="16" height="9" rx="2" class="fill-brand-cream/90" />
+                <rect x="206" y="197" width="14" height="8" rx="2" class="fill-brand-cream/90" />
+                <path d="M160 200h10M228 201h12M196 204h8" class="stroke-brand-leaf" stroke-width="3" stroke-linecap="round" />
+                <!-- Broth bubbles that pop on a click -->
+                <g class="pointer-events-none fill-brand-chili stroke-dine-flame" stroke-width="1.4">
+                  <g data-fx="boil" class="opacity-0"><circle cx="162" cy="198" r="4.5" /></g>
+                  <g data-fx="boil" class="opacity-0"><circle cx="198" cy="197" r="3.5" /></g>
+                  <g data-fx="boil" class="opacity-0"><circle cx="238" cy="198" r="5" /></g>
+                  <g data-fx="boil" class="opacity-0"><circle cx="182" cy="204" r="3" /></g>
+                  <g data-fx="boil" class="opacity-0"><circle cx="220" cy="193" r="3.5" /></g>
+                </g>
+                <g class="pointer-events-none fill-none stroke-brand-cream/55" stroke-width="4" stroke-linecap="round">
+                  <path data-steam d="M172 188c-9-14 9-24 0-40" />
+                  <path data-steam d="M200 186c-9-14 9-24 0-40" />
+                  <path data-steam d="M228 188c-9-14 9-24 0-40" />
+                </g>
+                <!-- Extra burst of steam on a click -->
+                <g class="pointer-events-none fill-none stroke-brand-cream/75" stroke-width="6" stroke-linecap="round">
+                  <g data-fx="burst" class="opacity-0"><path d="M156 188c-12-14 10-24-2-40" /></g>
+                  <g data-fx="burst" class="opacity-0"><path d="M186 182c-10-16 12-28 0-46" /></g>
+                  <g data-fx="burst" class="opacity-0"><path d="M214 184c11-15-10-28 2-46" /></g>
+                  <g data-fx="burst" class="opacity-0"><path d="M244 188c12-13-8-25 4-40" /></g>
+                </g>
+              </g>
             </g>
+            <ellipse data-focus cx="200" cy="228" rx="88" ry="48" [class]="ui.ring" />
           </g>
         </g>
         <!-- Spinach side dish at the inner end, in front -->
         <g transform="translate(196 306) scale(1.3)">
-          <g data-prop data-order="6">
-            <ellipse data-shadow cx="10" cy="10" rx="58" ry="12" class="fill-black/40 blur-[2px]" />
-            <ellipse cx="0" cy="0" rx="54" ry="14" class="fill-dusk-card" />
-            <ellipse cx="0" cy="-2" rx="44" ry="10" class="fill-brand-cream" />
-            <path d="M-32 -2q6-18 22-12q8-12 22-4q14-4 20 10q-8 10-24 8q-22 6-40-2z" class="fill-brand-leaf" />
-            <path d="M-20 -8l8 4M-2 -12l6 6M12 -8l8 4" class="stroke-tag-leaf" stroke-width="2" stroke-linecap="round" />
-            <circle cx="-6" cy="-12" r="1.4" class="fill-brand-cream" />
-            <circle cx="14" cy="-10" r="1.4" class="fill-brand-cream" />
+          <g
+            data-prop
+            data-order="5"
+            data-item="spinach"
+            role="button"
+            tabindex="0"
+            aria-label="Spinach plate, tap to hop"
+            [class]="ui.item"
+            (click)="tap('spinach')"
+            (keydown.enter)="tap('spinach')"
+            (keydown.space)="$event.preventDefault(); tap('spinach')"
+          >
+            <path data-hit d="M-24 -4H24" stroke-linecap="round" [class]="ui.hit" />
+            <ellipse data-shadow cx="10" cy="10" rx="58" ry="12" class="pointer-events-none fill-black/40 blur-[2px]" />
+            <g [class]="ui.hover">
+              <g data-item-body>
+                <ellipse cx="0" cy="0" rx="54" ry="14" class="fill-dusk-card" />
+                <ellipse cx="0" cy="-2" rx="44" ry="10" class="fill-brand-cream" />
+                <path d="M-32 -2q6-18 22-12q8-12 22-4q14-4 20 10q-8 10-24 8q-22 6-40-2z" class="fill-brand-leaf" />
+                <path d="M-20 -8l8 4M-2 -12l6 6M12 -8l8 4" class="stroke-tag-leaf" stroke-width="2" stroke-linecap="round" />
+                <circle cx="-6" cy="-12" r="1.4" class="fill-brand-cream" />
+                <circle cx="14" cy="-10" r="1.4" class="fill-brand-cream" />
+              </g>
+            </g>
+            <ellipse data-focus cx="0" cy="-3" rx="64" ry="25" [class]="ui.ring" />
           </g>
         </g>
-        @for (glass of glasses; track glass) {
+        @for (glass of glasses; track glass.item) {
           <!-- Small soju glass at the front, tapered, with a little clear soju in it -->
-          <g [attr.transform]="glass">
-            <g data-prop data-order="8">
-              <ellipse data-shadow cx="6" cy="1" rx="22" ry="4" class="fill-black/40 blur-[2px]" />
-              <path d="M-17 0L-21 -50H21L17 0Z" class="fill-white/12 stroke-brand-cream/50" stroke-width="2" />
-              <path d="M-18 -18H18L17 0H-17Z" class="fill-white/35" />
-              <path d="M-14 -44L-12 -10" class="stroke-white/45" stroke-width="3" stroke-linecap="round" />
+          <g [attr.transform]="glass.transform">
+            <g
+              data-prop
+              data-order="7"
+              [attr.data-item]="glass.item"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="glass.label"
+              [class]="ui.item"
+              (click)="tap(glass.item)"
+              (keydown.enter)="tap(glass.item)"
+              (keydown.space)="$event.preventDefault(); tap(glass.item)"
+            >
+              <path data-hit d="M0 -14V-38" stroke-linecap="round" [class]="ui.hit" />
+              <ellipse data-shadow cx="6" cy="1" rx="22" ry="4" class="pointer-events-none fill-black/40 blur-[2px]" />
+              <g [class]="ui.hover">
+                <g data-item-body>
+                  <path d="M-17 0L-21 -50H21L17 0Z" class="fill-white/12 stroke-brand-cream/50" stroke-width="2" />
+                  <path d="M-18 -18H18L17 0H-17Z" class="fill-white/35" />
+                  <path d="M-14 -44L-12 -10" class="stroke-white/45" stroke-width="3" stroke-linecap="round" />
+                </g>
+              </g>
+              <ellipse data-focus cx="0" cy="-25" rx="29" ry="35" [class]="ui.ring" />
             </g>
           </g>
         }
+        <!-- Spark where the two rims meet in a toast -->
+        <g data-spark aria-hidden="true" class="pointer-events-none opacity-0">
+          <path d="M444 214L448 229L465 234L448 239L444 254L440 239L423 234L440 229Z" class="fill-dine-flame" />
+          <path d="M431 221L438 228M457 221L450 228M431 247L438 240M457 247L450 240" class="stroke-brand-amber" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="444" cy="234" r="4.5" class="fill-white" />
+        </g>
       </svg>
     </div>
   </div>
 
   <!-- Soft vignette so the edges fall into shadow and the card stays the focus -->
-  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_55%,rgb(0_0_0/0.45))]"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_55%,rgb(0_0_0/0.45))]"></div>
 </div>

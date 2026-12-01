@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   afterRenderEffect,
   computed,
   inject,
@@ -11,6 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { AhjoomahSound } from '../shared/sound/ahjoomah-sound';
+import { SoundToggle } from '../shared/sound/sound-toggle';
 import { CancelDialog } from './cancel-dialog';
 import { ConfirmationStep, ReservationState } from './confirmation-step';
 import { DetailsStep, SlotsState } from './details-step';
@@ -32,7 +36,7 @@ const HOLD_EXPIRED = 'Your table hold expired. Please choose a time again.';
 // (details, guest, confirmation). The step components only display and report what the guest did.
 @Component({
   selector: 'app-reservations-page',
-  imports: [DetailsStep, GuestStep, ConfirmationStep, CancelDialog, ReservationScene],
+  imports: [DetailsStep, GuestStep, ConfirmationStep, CancelDialog, ReservationScene, SoundToggle],
   templateUrl: './reservations.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -89,6 +93,11 @@ export class ReservationsPage {
   );
 
   constructor() {
+    // Dining-room background while the page is open; heard only once sound is switched on
+    const sound = inject(AhjoomahSound);
+    afterNextRender(() => sound.ambience(true, 'room'));
+    inject(DestroyRef).onDestroy(() => sound.ambience(false, 'room'));
+
     // The address drives the page: an id means show that booking, none means start fresh
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.onUrlId(params.get(ID_PARAM));

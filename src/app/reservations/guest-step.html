@@ -4,17 +4,20 @@
     id="guest-heading"
     tabindex="-1"
     data-step-heading
-    class="font-display text-[26px] leading-tight text-brand-cream outline-none"
+    class="font-display text-[20px] leading-tight text-brand-cream outline-none sm:text-[26px]"
   >
     Complete your reservation
   </h2>
 
   <!-- Summary card: what is being held, and for how long -->
   <div
-    class="mt-5 rounded-2xl border border-brand-amber/25 bg-brand-raised p-4"
+    class="mt-2 rounded-2xl border border-brand-amber/25 bg-brand-raised px-3 pt-2 sm:mt-5 sm:p-4"
     data-testid="hold-summary"
   >
-    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-sans text-[16px]">
+    <!-- Three columns on phones, label over value; label beside value from sm up -->
+    <dl
+      class="grid grid-flow-col grid-rows-[auto_auto] justify-between gap-x-3 font-sans text-[13px] sm:grid-flow-row sm:grid-cols-[auto_1fr] sm:grid-rows-none sm:justify-normal sm:gap-x-4 sm:gap-y-1.5 sm:text-[16px]"
+    >
       <dt class="text-brand-muted">Date</dt>
       <dd class="font-bold text-brand-cream" data-testid="summary-date">{{ dateText() }}</dd>
       <dt class="text-brand-muted">Time</dt>
@@ -25,9 +28,15 @@
       </dd>
     </dl>
 
+    <!-- Countdown and the way back share one row on phones -->
+    <div
+      class="max-sm:mt-1.5 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-between max-sm:gap-x-3 max-sm:border-t max-sm:border-brand-cream/10"
+    >
     <!-- Countdown: the clock is read on demand; the status line below speaks only about once a minute -->
     @if (remaining() !== null) {
-      <p class="mt-3 border-t border-brand-cream/10 pt-3 font-sans text-[15px] text-brand-cream">
+      <p
+        class="font-sans text-[15px] text-brand-cream sm:mt-3 sm:border-t sm:border-brand-cream/10 sm:pt-3"
+      >
         Table held for
         <span
           role="timer"
@@ -45,20 +54,21 @@
     <!-- Go back and pick another time -->
     <button
       type="button"
-      class="mt-3 inline-flex min-h-11 cursor-pointer items-center font-sans text-[15px] font-bold text-brand-amber underline underline-offset-4 hover:text-brand-cream"
+      class="inline-flex min-h-11 cursor-pointer sm:mt-3 items-center font-sans text-[15px] font-bold text-brand-amber underline underline-offset-4 hover:text-brand-cream"
       data-testid="change-selection"
       (click)="changeSelection.emit()"
     >
       Change selection
     </button>
+    </div>
   </div>
 
   <!-- Guest details form -->
-  <form class="mt-6 grid gap-4" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
-    <!-- First and last name side by side from sm up -->
-    <div class="grid gap-4 sm:grid-cols-2">
+  <form class="mt-2 grid gap-2 sm:mt-6 sm:gap-4" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <!-- First and last name side by side -->
+    <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
       <div>
-        <label for="guest-first-name" class="mb-1.5 block font-sans text-[14px] font-bold">
+        <label for="guest-first-name" class="mb-1 block font-sans text-[13px] font-bold sm:mb-1.5 sm:text-[14px]">
           First name <span class="text-brand-muted" aria-hidden="true">(required)</span>
         </label>
         <input
@@ -75,14 +85,14 @@
         <p
           id="guest-first-name-error"
           aria-live="polite"
-          class="mt-1 min-h-5 font-sans text-[14px] text-brand-chili"
+          class="font-sans text-[13px] text-brand-chili sm:mt-1 sm:min-h-5 sm:text-[14px]"
         >
           {{ errorText('firstName') }}
         </p>
       </div>
 
       <div>
-        <label for="guest-last-name" class="mb-1.5 block font-sans text-[14px] font-bold">
+        <label for="guest-last-name" class="mb-1 block font-sans text-[13px] font-bold sm:mb-1.5 sm:text-[14px]">
           Last name <span class="text-brand-muted" aria-hidden="true">(optional)</span>
         </label>
         <input
@@ -98,7 +108,7 @@
         <p
           id="guest-last-name-error"
           aria-live="polite"
-          class="mt-1 min-h-5 font-sans text-[14px] text-brand-chili"
+          class="font-sans text-[13px] text-brand-chili sm:mt-1 sm:min-h-5 sm:text-[14px]"
         >
           {{ errorText('lastName') }}
         </p>
@@ -106,7 +116,7 @@
     </div>
 
     <div>
-      <label for="guest-phone" class="mb-1.5 block font-sans text-[14px] font-bold">
+      <label for="guest-phone" class="mb-1 block font-sans text-[13px] font-bold sm:mb-1.5 sm:text-[14px]">
         Phone <span class="text-brand-muted" aria-hidden="true">(required)</span>
       </label>
       <input
@@ -124,14 +134,14 @@
       <p
         id="guest-phone-error"
         aria-live="polite"
-        class="mt-1 min-h-5 font-sans text-[14px] text-brand-chili"
+        class="font-sans text-[13px] text-brand-chili sm:mt-1 sm:min-h-5 sm:text-[14px]"
       >
         {{ errorText('phone') }}
       </p>
     </div>
 
     <div>
-      <label for="guest-email" class="mb-1.5 block font-sans text-[14px] font-bold">
+      <label for="guest-email" class="mb-1 block font-sans text-[13px] font-bold sm:mb-1.5 sm:text-[14px]">
         Email <span class="text-brand-muted" aria-hidden="true">(required)</span>
       </label>
       <input
@@ -148,14 +158,14 @@
       <p
         id="guest-email-error"
         aria-live="polite"
-        class="mt-1 min-h-5 font-sans text-[14px] text-brand-chili"
+        class="font-sans text-[13px] text-brand-chili sm:mt-1 sm:min-h-5 sm:text-[14px]"
       >
         {{ errorText('email') }}
       </p>
     </div>
 
     <!-- Hold policy -->
-    <p class="font-sans text-[14px] text-brand-muted">
+    <p class="font-sans text-[12px] leading-snug text-brand-muted sm:text-[14px]">
       We hold your table for {{ holdMinutes }} min. Please call us if you are running late.
     </p>
 
@@ -169,7 +179,7 @@
     <!-- Submit; disabled while the request is in flight -->
     <button
       type="submit"
-      class="btn-primary min-h-11 w-full disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:bg-brand-amber sm:w-auto"
+      class="btn-primary min-h-11 w-full max-sm:py-2.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:bg-brand-amber sm:w-auto"
       [disabled]="pending()"
       data-testid="complete-reservation"
     >
