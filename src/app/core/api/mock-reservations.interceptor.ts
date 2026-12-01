@@ -105,13 +105,20 @@ class Invalid {
 export const mockReservationsInterceptor: HttpInterceptorFn = (req, next) => {
   const prefix = `${inject(API_BASE_URL)}/reservations/`;
   const inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  if (!isDevMode() || !inBrowser || !req.url.startsWith(prefix) || !switchedOn()) {
+  if (!(isDevMode() || demoBuild()) || !inBrowser ||!req.url.startsWith(prefix) || !switchedOn()) {
     return next(req);
   }
   const path = req.url.slice(prefix.length).split('?')[0];
   // Answer after a short wait, so loading states can be seen
   return timer(DELAY_MS).pipe(mergeMap(() => answer(req, path)));
 };
+
+// Set to true only by the static GitHub Pages build (angular.json "define"), where no API exists
+declare const DEMO_MODE: boolean | undefined;
+
+function demoBuild(): boolean {
+  return typeof DEMO_MODE !== 'undefined' && DEMO_MODE;
+}
 
 // On unless switched off; unreadable storage leaves requests alone
 function switchedOn(): boolean {

@@ -22,7 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideInstantScrollTop(),
     provideClientHydration(withEventReplay()),
     // Fetch backend for HTTP; hydration's transfer cache reuses server-fetched GETs.
-    // The mock answers reservation calls in development only
+    // The mock answers reservation calls in development and in the static Pages build
     provideHttpClient(withFetch(), withInterceptors([mockReservationsInterceptor])),
   ],
 };

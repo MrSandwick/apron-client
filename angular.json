@@ -74,6 +74,9 @@
               "outputMode": "static",
               "ssr": true,
               "baseHref": "/apron-client/",
+              "define": {
+                "DEMO_MODE": "true"
+              },
               "fileReplacements": [
                 {
                   "replace": "src/app/app.routes.server.ts",
