@@ -69,6 +69,15 @@ function part(root: HTMLElement, name: string): SVGGElement | null {
   return root.querySelector<SVGGElement>(`[data-part="${name}"]`);
 }
 
+// Runs `start` outside any gsap context. A matchMedia build keeps every animation made in it until
+// revert, killed or not, and that includes everything a timer started there creates later
+function outsideContext(start: () => void): void {
+  // Undefined when no context is active, whatever the typings say
+  const context = gsap.context() as gsap.Context | undefined;
+  if (context) context.ignore(start);
+  else start();
+}
+
 // Starts `build` as the one running action, cancelling whatever was playing
 function runAction(
   state: MascotState,
@@ -175,7 +184,7 @@ export function animateMascot(root: HTMLElement, options: MascotMotionOptions = 
       return true;
     },
   );
-  if (idle) idleMoves.schedule(gsap.utils.random(IDLE_MIN, IDLE_MAX));
+  if (idle) outsideContext(() => idleMoves.schedule(gsap.utils.random(IDLE_MIN, IDLE_MAX)));
 
   // Nudge toward the target: lean the bowl its way, then give it a wiggle
   const nudgeEvents = ['pointerenter', 'focusin', 'click'] as const;
@@ -212,7 +221,7 @@ export function animateMascot(root: HTMLElement, options: MascotMotionOptions = 
   state.stopNudge = endNudge;
   if (nudgeTarget) {
     nudgeEvents.forEach((type) => nudgeTarget.addEventListener(type, endNudge));
-    nudge.schedule(NUDGE_FIRST);
+    outsideContext(() => nudge.schedule(NUDGE_FIRST));
   }
 
   if (eyes) {
@@ -222,11 +231,12 @@ export function animateMascot(root: HTMLElement, options: MascotMotionOptions = 
       paused: () => state.paused,
     };
     // She tilts her head as she looks, as soon as no other action is playing
-    state.eyes = createEyeRoutine(root, playback, () => {
+    const greet = () => {
       if (state.action) return false;
       runAction(state, (tl) => headTilt(root, tl));
       return true;
-    });
+    };
+    outsideContext(() => (state.eyes = createEyeRoutine(root, playback, greet)));
   }
 
   // Freeze every timer and loop while she is off-screen or the tab is hidden

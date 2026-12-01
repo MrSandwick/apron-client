@@ -108,6 +108,27 @@ describe('HomeHero', () => {
     expect(el.querySelector('[data-testid="eyes-wow"]')).toBeTruthy();
   });
 
+  // Reaching Reserve right after a tap keeps the wow face past the tap's timeout
+  it('keeps the wow face when Reserve is focused right after a tap', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const fixture = TestBed.createComponent(HomeHero);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = el.querySelector('[data-testid="hero-mascot"]') as HTMLButtonElement;
+    const reserve = el.querySelector('a[href="/reservations"]') as HTMLAnchorElement;
+
+    button.click();
+    vi.advanceTimersByTime(500);
+    reserve.dispatchEvent(new Event('focus'));
+    vi.advanceTimersByTime(1000);
+    expect(fixture.componentInstance.mood()).toBe('wow');
+
+    // Leaving Reserve still calms her
+    reserve.dispatchEvent(new Event('blur'));
+    expect(fixture.componentInstance.mood()).toBe('calm');
+    vi.useRealTimers();
+  });
+
   // Only the hero mascot carries open eyes, hidden until motion code reveals them
   it('gives its mascot hidden open eyes', () => {
     const fixture = TestBed.createComponent(HomeHero);

@@ -221,6 +221,8 @@ export class HomeHero implements OnDestroy {
 
   // Reserve hover/focus: wow face always, plus a squish and a soft ding when allowed
   cheer(on: boolean): void {
+    // A pending tap timeout would calm her while Reserve is still hovered or focused
+    if (on) clearTimeout(this.wowTimer);
     this.setMood(on ? 'wow' : 'calm');
     if (!on) return;
     this.sound.play('ding');
