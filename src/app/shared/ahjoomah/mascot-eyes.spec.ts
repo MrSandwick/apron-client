@@ -221,13 +221,13 @@ describe('mascot eyes', () => {
     expect(offset('iris').x).toBeCloseTo(-GAZE_X, 1);
   });
 
-  // Movement extends the opening past the minimum
+  // Movement extends the opening past the minimum, then stillness ends it before the cap
   it('closes once the mouse rests', () => {
     useMouse();
     start();
     advance(3.4);
     placeEyes();
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       move(i % 2 ? 0 : 300);
       advance(1);
     }

@@ -114,6 +114,20 @@ describe('mascot motion', () => {
     expect(second?.isActive()).toBe(false);
   });
 
+  // A surrounding context holds only what the first run made, however long the timers go on
+  it('adds nothing to a surrounding gsap context as its timers run', () => {
+    let cleanup = () => {};
+    const context = gsap.context(() => {
+      cleanup = animateMascot(root, { nudgeTarget: target, eyes: true });
+    });
+    const held = () => (context['data'] as unknown[]).length;
+    const before = held();
+    advance(30);
+    expect(held()).toBe(before);
+    cleanup();
+    context.revert();
+  });
+
   // Off-screen mascots freeze their loops and resume when visible again
   it('pauses while off-screen and disconnects its observer', () => {
     let notify: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {};
