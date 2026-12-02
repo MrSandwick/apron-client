@@ -60,7 +60,7 @@
     data-layer="room"
     data-depth="0.15"
     aria-hidden="true"
-    class="absolute -inset-x-[6%] bottom-[150px] h-[220px] sm:bottom-[190px] lg:bottom-[clamp(250px,calc(38vh-40px),380px)] lg:h-[clamp(260px,36vh,380px)]"
+    class="absolute -inset-x-[6%] bottom-[calc(clamp(250px,calc(100svh-604px),400px)-40px)] h-[220px] sm:bottom-[190px] lg:bottom-[clamp(250px,calc(38vh-40px),380px)] lg:h-[clamp(260px,36vh,380px)]"
   >
     <div data-intro class="size-full">
       <svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" class="size-full overflow-visible blur-[5px]">
@@ -108,9 +108,9 @@
     data-layer="table"
     data-depth="1"
     data-pointer-x-only
-    class="absolute -inset-x-[60px] bottom-0 h-[190px] sm:h-[clamp(230px,27svh,380px)] lg:h-[clamp(290px,38vh,420px)]"
+    class="absolute -inset-x-[60px] bottom-0 h-[clamp(250px,calc(100svh-604px),400px)] sm:h-[clamp(230px,27svh,380px)] lg:h-[clamp(290px,38vh,420px)]"
   >
-    <div data-intro class="relative size-full">
+    <div data-intro class="relative size-full [container-type:size]">
       <!-- Night-coloured skirt below the table, so moving the layer never shows the room behind it -->
       <div aria-hidden="true" class="absolute inset-x-0 top-full h-28 bg-linear-to-b from-black/70 to-sky-night"></div>
 
@@ -136,11 +136,13 @@
         ></div>
       </div>
 
-      <!-- Left setting: a wrapper the same size as the SVG pieces, so the CSS card, the hand and the
-           SVG items share one coordinate box. The RESERVED card is a real 3D tent in CSS (see below) -->
+      <!-- Left setting: a wrapper the same size as the SVG pieces, so the CSS card and the
+           SVG items share one coordinate box. The RESERVED card is a real 3D tent in CSS (see below).
+           Both settings are capped by the table height, so the kimchi plate (the highest flat piece,
+           74% up the drawing) never rises past the back edge at any window size -->
       <div
         data-setting="left"
-        class="absolute bottom-[calc(14px+40px)] sm:bottom-[calc(14px+48px)] lg:bottom-[calc(14px+40px)] left-[calc(3%+60px)] w-[min(68vw,260px)] max-w-[520px] sm:w-[min(46vw,460px)] lg:left-[calc(1%+68px)] lg:w-[min(36vw,680px)] lg:max-w-none aspect-[520/320]"
+        class="absolute bottom-[14px] max-sm:z-10 sm:bottom-[calc(14px+16px)] left-[calc(3%+60px)] w-[min(90vw,380px,calc((100cqh_-_22px)*1.1))] max-w-[520px] sm:w-[min(46vw,460px,calc((100cqh_-_38px)*2.19))] lg:left-[calc(1%+68px)] lg:w-[min(36vw,680px,calc((100cqh_-_38px)*2.19))] lg:max-w-none aspect-[520/320]"
       >
         <svg
           viewBox="0 0 520 320"
@@ -148,8 +150,9 @@
           aria-label="Left side of the table: kimchi, water glass and utensils"
           class="absolute inset-0 size-full overflow-visible"
         >
-          <!-- Kimchi on a small plate at the back, above the card so the booking card never covers it -->
-          <g transform="translate(250 92) scale(0.68)">
+          <!-- Kimchi on a small plate at the back, above the card so the booking card never covers it.
+               On phones it moves left, clear of the stew pot in the setting behind -->
+          <g transform="translate(250 92)" class="max-sm:-translate-x-[160px]">
             <g
               data-prop
               data-order="3"
@@ -180,7 +183,7 @@
           </g>
           <!-- Tall iced water with a lemon slice behind the card's right shoulder, in the same flat
                style as the soju glasses -->
-          <g transform="translate(272 246) scale(1.2)">
+          <g transform="translate(272 246) scale(1.2)" class="max-sm:translate-y-[16px]">
             <g
               data-prop
               data-order="2"
@@ -284,25 +287,12 @@
           </g>
         </svg>
 
-        <!-- Back layer of the hand that brings the card: the three fingers that go behind it. Shown
-             only while the hand is placing the card -->
-        <div data-hand="back" aria-hidden="true" class="pointer-events-none invisible absolute inset-0">
-          <svg viewBox="0 0 520 320" class="size-full overflow-visible">
-            <!-- Drawn in a space where the card's top edge runs from (157 645) to (655 607) -->
-            <g transform="translate(5.7 144.6) rotate(3.2) scale(0.39) translate(-157 -645)">
-              <path d="M410 455C450 475 482 505 489 543C494 582 483 626 470 654C463 668 448 666 446 652C446 620 450 580 438 545L395 480Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)] stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
-              <path d="M375 465C418 485 452 515 461 553C467 598 458 646 446 677C439 693 423 690 421 674C424 640 429 602 418 566L370 500Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)] stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
-              <path d="M318 523C350 532 371 560 378 598C383 634 376 660 381 684C387 703 408 703 415 685C425 655 429 622 427 594C425 552 415 515 392 482L345 485Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)] stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
-            </g>
-          </svg>
-        </div>
-
         <!-- RESERVED tent card, a CSS 3D tent: two panels meet at a top ridge and lean apart like an
              open book. The whole tent is turned so its right side recedes and the back panel shows as a
              dark wedge on the left. The front panel carries the text and follows the perspective -->
         <div
           data-prop
-          data-carried
+          data-order="8"
           data-item="card"
           role="button"
           tabindex="0"
@@ -354,36 +344,6 @@
           </svg>
         </div>
 
-        <!-- Front layer of the hand in flat colour: thumb over the card, the back of the hand, little
-             finger and Ahjoomah's hanbok sleeve. The hand never bends, so its pieces stay joined -->
-        <div data-hand="front" aria-hidden="true" class="pointer-events-none invisible absolute inset-0">
-          <svg viewBox="0 0 520 320" class="size-full overflow-visible">
-            <g transform="translate(5.7 144.6) rotate(3.2) scale(0.39) translate(-157 -645)">
-              <!-- Shadow the thumb casts on the card; it fades as the hand lifts away -->
-              <path data-hand-shadow d="M298 640C310 676 328 700 352 704" class="fill-none stroke-kitchen-wood/30 blur-[3px]" stroke-width="16" stroke-linecap="round" />
-              <path d="M275 345C312 358 380 384 430 408C462 428 502 455 521 483C533 506 540 533 548 552C551 564 541 570 532 564C519 553 509 533 498 518C487 504 470 497 455 481C440 497 420 510 396 516C370 523 345 528 318 524C318 546 342 567 356 591C369 613 380 640 379 662C378 683 365 697 350 695C335 692 325 672 312 646C296 616 267 587 241 558C216 526 200 490 183 454C176 420 220 350 275 345Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-mascot-blush)_24%)]" />
-              <!-- One shade along the underside and a light edge on top -->
-              <path d="M183 454C200 490 216 526 241 558C267 587 296 616 312 646C325 672 335 692 350 695C346 668 335 640 316 613C290 578 252 548 232 515C215 488 204 462 202 436Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-kitchen-wood)_34%)]" />
-              <path d="M455 481C470 497 487 504 498 518C509 533 519 553 532 564C530 545 517 520 500 503C488 492 470 488 455 481Z" class="fill-[color-mix(in_srgb,var(--color-mascot-skin),var(--color-kitchen-wood)_34%)]" />
-              <path d="M290 358C340 375 395 398 432 418" class="fill-none stroke-white/55" stroke-width="5" stroke-linecap="round" />
-              <!-- Outlines, finger lines and the two nails that show -->
-              <g class="fill-none stroke-wood-walnut" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M275 345C312 358 380 384 430 408C462 428 502 455 521 483C533 506 540 533 548 552C551 564 541 570 532 564C519 553 509 533 498 518C487 504 470 497 455 481" />
-                <path d="M318 524C318 546 342 567 356 591C369 613 380 640 379 662C378 683 365 697 350 695C335 692 325 672 312 646C296 616 267 587 241 558C216 526 200 490 183 454" />
-                <path d="M392 482C415 515 425 552 427 594M426 498C444 514 456 532 461 553M462 492C476 507 486 524 489 543" />
-                <path d="M353 649C363 661 367 676 361 691M530 538C536 545 542 552 545 559" stroke-width="3.5" />
-              </g>
-              <!-- Plain sleeve with one fold of shade, running far off the left edge -->
-              <path d="M246 296C240 264 230 242 212 222C160 168 80 100 20 30C-90 -90 -260 -230 -420 -330L-1500 -900V-380L-250 200C-120 300 -40 372 18 400C50 428 95 436 138 418C150 370 190 322 246 296Z" class="fill-brand-cream" />
-              <path d="M138 418C95 436 50 428 18 400C-40 372 -120 300 -250 200L-1500 -380V-470L-230 150C-90 255 -10 345 42 372C75 390 110 390 150 378Z" class="fill-dine-paper-shade" />
-              <path d="M246 296C240 264 230 242 212 222C160 168 80 100 20 30C-90 -90 -260 -230 -420 -330L-1500 -900M-1500 -380L-250 200C-120 300 -40 372 18 400C50 428 95 436 138 418" class="fill-none stroke-wood-walnut" stroke-width="4.5" stroke-linecap="round" />
-              <!-- Red cuff band in the apron's colour -->
-              <path d="M135 418C150 370 192 320 245 292C264 303 280 320 289 340C242 364 205 402 183 458C164 456 144 440 135 418Z" class="fill-brand-apron" />
-              <path d="M155 436C177 392 220 346 275 320L289 340C242 364 205 402 183 458C173 454 163 446 155 436Z" class="fill-brand-apron-deep" />
-              <path d="M135 418C150 370 192 320 245 292C264 303 280 320 289 340C242 364 205 402 183 458C164 456 144 440 135 418Z" class="fill-none stroke-wood-walnut" stroke-width="4.5" stroke-linejoin="round" />
-            </g>
-          </svg>
-        </div>
       </div>
 
       <!-- Right setting: a tall soju bottle at the back, the stew pot in the middle, a side dish
@@ -392,7 +352,7 @@
         viewBox="0 0 520 320"
         role="group"
         aria-label="Right side of the table: soju bottle, stew pot, spinach and soju glasses"
-        class="absolute right-[calc(3%+60px)] bottom-[calc(14px+40px)] sm:bottom-[calc(14px+48px)] lg:bottom-[calc(14px+40px)] w-[min(68vw,260px)] max-w-[520px] overflow-visible sm:w-[min(46vw,460px)] lg:right-[calc(2%+90px)] lg:w-[min(36vw,680px)] lg:max-w-none"
+        class="absolute right-[calc(3%+60px)] bottom-[calc(14px_+_0.32*min(90vw,380px,calc((100cqh_-_22px)*1.1)))] sm:bottom-[calc(14px+16px)] w-[min(90vw,380px,calc((100cqh_-_22px)*1.1))] max-w-[520px] overflow-visible sm:w-[min(46vw,460px,calc((100cqh_-_38px)*2.19))] lg:right-[calc(2%+90px)] lg:w-[min(36vw,680px,calc((100cqh_-_38px)*2.19))] lg:max-w-none"
       >
         <!-- Warm light from the pot, behind everything else in the setting -->
         <g data-stew-glow aria-hidden="true">
