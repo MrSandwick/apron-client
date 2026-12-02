@@ -1,5 +1,7 @@
-// Development-only mock of the reservations API, so the booking flow runs without the Django
-// server or Wix. It mirrors server/reservations; see docs/mock-reservations.md
+// Mock of the reservations API for development and the static Pages demo, so the booking flow runs
+// without the Django server or Wix. It mirrors server/reservations and is on by default there. To
+// reach the real API, run localStorage.setItem('apron-mock-reservations', 'off') in the browser
+// console; removing that key turns the mock back on
 import {
   HttpErrorResponse,
   HttpHeaders,
@@ -105,7 +107,7 @@ class Invalid {
 export const mockReservationsInterceptor: HttpInterceptorFn = (req, next) => {
   const prefix = `${inject(API_BASE_URL)}/reservations/`;
   const inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  if (!(isDevMode() || demoBuild()) || !inBrowser ||!req.url.startsWith(prefix) || !switchedOn()) {
+  if (!(isDevMode() || demoBuild()) || !inBrowser || !req.url.startsWith(prefix) || !switchedOn()) {
     return next(req);
   }
   const path = req.url.slice(prefix.length).split('?')[0];

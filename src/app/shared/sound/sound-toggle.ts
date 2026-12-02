@@ -1,7 +1,14 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { AhjoomahSound } from './ahjoomah-sound';
 
-// Round opt-in button for the synthesized sound layer, styled for the light dawn sky
+// Button classes per page background: the light dawn sky, or a dark dusk page
+const TONES = {
+  day: 'inline-flex size-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-white/55 text-day-ink ring-1 ring-day-ink/15 backdrop-blur transition-colors hover:bg-white/75 aria-pressed:bg-day-ink aria-pressed:text-brand-cream aria-pressed:hover:bg-day-ink-soft',
+  night:
+    'inline-flex size-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-black/35 text-brand-cream ring-1 ring-brand-cream/30 backdrop-blur transition-colors hover:bg-brand-cream/15 aria-pressed:bg-brand-amber aria-pressed:text-brand-bg aria-pressed:hover:bg-brand-amber aria-pressed:hover:brightness-110',
+} as const;
+
+// Round opt-in button for the synthesized sound layer
 @Component({
   selector: 'app-sound-toggle',
   template: `
@@ -9,8 +16,9 @@ import { AhjoomahSound } from './ahjoomah-sound';
       type="button"
       [attr.aria-pressed]="sound.enabled()"
       [attr.aria-label]="label()"
+      [attr.data-tone]="tone()"
       (click)="onClick()"
-      class="inline-flex size-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-white/55 text-day-ink ring-1 ring-day-ink/15 backdrop-blur transition-colors hover:bg-white/75 aria-pressed:bg-day-ink aria-pressed:text-brand-cream aria-pressed:hover:bg-day-ink-soft"
+      [class]="classes()"
       data-testid="sound-toggle"
     >
       <svg
@@ -38,8 +46,12 @@ import { AhjoomahSound } from './ahjoomah-sound';
   `,
 })
 export class SoundToggle {
+  // Which background the button sits on
+  readonly tone = input<'day' | 'night'>('day');
+
   protected readonly sound = inject(AhjoomahSound);
   protected readonly label = computed(() => (this.sound.enabled() ? 'Sound on' : 'Sound off'));
+  protected readonly classes = computed(() => TONES[this.tone()]);
 
   // Flip the setting, then confirm with a little pop when it just turned on
   protected onClick(): void {

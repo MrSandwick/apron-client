@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { AhjoomahSound } from '../shared/sound/ahjoomah-sound';
 import { todayIso } from './reservation.format';
 import { ReservationsPage } from './reservations';
 
@@ -642,25 +643,51 @@ describe('ReservationsPage companion scene', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  // The flat scene is a full-page backdrop directly inside main, hidden from assistive tech, with no 3D canvas
+  // The flat scene is a full-page backdrop directly inside main, with no 3D canvas
   it('shows the flat scene as a backdrop covering the page and no 3D canvas', async () => {
     const { el } = await setupScene();
     const scene = byId(el, 'reservation-scene')!;
     expect(scene.tagName.toLowerCase()).toBe('app-reservation-scene');
     expect(scene.parentElement).toBe(byId(el, 'reservations-page'));
-    expect(scene.getAttribute('aria-hidden')).toBe('true');
+    expect(scene.getAttribute('aria-hidden')).toBeNull();
     expect(scene.classList.contains('absolute')).toBe(true);
     expect(scene.classList.contains('inset-0')).toBe(true);
     expect(scene.classList.contains('z-0')).toBe(true);
     expect(el.querySelector('app-section-canvas')).toBeNull();
   });
 
-  // The backdrop is decorative: it ignores the pointer and holds no controls, so it cannot block the form
-  it('does not take pointer events or hold any control', async () => {
+  // The backdrop ignores the pointer so it cannot block the form; only its table items opt back in,
+  // and they follow the form in tab order
+  it('lets only the table items take the pointer, after the form', async () => {
     const { el } = await setupScene();
     const scene = byId(el, 'reservation-scene')!;
     expect(scene.classList.contains('pointer-events-none')).toBe(true);
-    expect(scene.querySelector('button, input, select, a, [tabindex]')).toBeNull();
+    const controls = Array.from(scene.querySelectorAll('[tabindex]'));
+    expect(controls.length).toBeGreaterThan(0);
+    expect(controls.every((c) => c.hasAttribute('data-item'))).toBe(true);
+    const clickable = Array.from(scene.querySelectorAll('.pointer-events-auto'));
+    expect(clickable.length).toBeGreaterThan(0);
+    expect(clickable.every((c) => c.hasAttribute('data-item'))).toBe(true);
+    const card = el.querySelector('app-details-step')!;
+    expect(card.compareDocumentPosition(scene) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // Sound is opt-in: the page offers the same toggle as the home hero, starting off
+  it('offers an opt-in sound toggle that starts off', async () => {
+    const { el } = await setupScene();
+    const toggle = byId(el, 'sound-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  // The dining-room background is requested while the page is open and released on leaving
+  it('asks for the room ambience and releases it when the page goes', async () => {
+    const ambience = vi.spyOn(AhjoomahSound.prototype, 'ambience');
+    const { fixture } = await setupScene();
+    await fixture.whenStable();
+    expect(ambience).toHaveBeenCalledWith(true, 'room');
+    fixture.destroy();
+    expect(ambience).toHaveBeenCalledWith(false, 'room');
+    ambience.mockRestore();
   });
 
   // The heading and card sit in a wrapper above the backdrop, so the form is the main object of the page
@@ -673,5 +700,95 @@ describe('ReservationsPage companion scene', () => {
     expect(content).toBeTruthy();
     expect(content?.classList.contains('relative')).toBe(true);
     expect(content?.contains(el.querySelector('h1'))).toBe(true);
+  });
+});
+
+describe('ReservationsPage table behind the guest form', () => {
+  const NARROW = '(max-width: 639px)';
+  const listeners = new Set<(event: { matches: boolean }) => void>();
+  let narrow = false;
+
+  // matchMedia whose phone-width answer can be flipped; every other query stays unmatched
+  beforeEach(() => {
+    listeners.clear();
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === NARROW && narrow,
+          media: query,
+          onchange: null,
+          addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+            if (query === NARROW) listeners.add(listener);
+          },
+          removeEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+            listeners.delete(listener);
+          },
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  // Opens the page at the given width and goes on to the guest step
+  async function openGuestStep(isNarrow: boolean) {
+    narrow = isNarrow;
+    const ctx = await setupWithSlots();
+    await ctx.fixture.whenStable();
+    const scene = byId(ctx.el, 'reservation-scene')!;
+    // Step one leaves the table usable at any width
+    expect(scene.hasAttribute('inert')).toBe(false);
+    reserve(ctx.fixture, ctx.el);
+    ctx.http.expectOne(HOLDS_URL).flush(holdBody());
+    ctx.fixture.detectChanges();
+    return { ...ctx, scene };
+  }
+
+  // Tells the page the viewport crossed the breakpoint
+  function resize(isNarrow: boolean) {
+    narrow = isNarrow;
+    listeners.forEach((listener) => listener({ matches: isNarrow }));
+  }
+
+  // On a phone the card covers the table, so the table cannot be focused
+  it('makes the scene inert on a narrow guest step and follows the viewport', async () => {
+    const { fixture, scene } = await openGuestStep(true);
+    expect(scene.hasAttribute('inert')).toBe(true);
+
+    resize(false);
+    fixture.detectChanges();
+    expect(scene.hasAttribute('inert')).toBe(false);
+
+    resize(true);
+    fixture.detectChanges();
+    expect(scene.hasAttribute('inert')).toBe(true);
+  });
+
+  // Wider screens show the table beside the form
+  it('leaves the scene usable on a wide guest step', async () => {
+    const { scene } = await openGuestStep(false);
+    expect(scene.hasAttribute('inert')).toBe(false);
+  });
+
+  // Going back to step one frees the table again
+  it('frees the scene on returning to step one', async () => {
+    const { el, http, fixture, scene } = await openGuestStep(true);
+    byId(el, 'change-selection')!.click();
+    http.expectOne((r) => r.url === SLOTS_URL).flush(slotsBody(todayIso()));
+    fixture.detectChanges();
+    expect(scene.hasAttribute('inert')).toBe(false);
+  });
+
+  // Leaving the page removes the viewport listener
+  it('removes its viewport listener when the page goes', async () => {
+    const { fixture } = await openGuestStep(true);
+    expect(listeners.size).toBe(1);
+    fixture.destroy();
+    expect(listeners.size).toBe(0);
   });
 });
