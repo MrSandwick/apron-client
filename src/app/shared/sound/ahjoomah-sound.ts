@@ -8,14 +8,33 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { RoomAmbience } from './room-ambience';
 
 // Short synthesized cues the page can trigger
-export type SoundCue = 'pop' | 'bonk' | 'ding' | 'whoosh';
+export type SoundCue =
+  | 'pop'
+  | 'bonk'
+  | 'ding'
+  | 'whoosh'
+  | 'clink'
+  | 'clack'
+  | 'bubble'
+  | 'glug'
+  | 'plate'
+  | 'paper';
+
+// Looping backgrounds, each switched on and off on its own
+export type AmbienceKind = 'grill' | 'room';
 
 const STORAGE_KEY = 'ahjoomah-sound';
-// Grill sizzle level and its fade time in seconds
+const AMBIENCE_KINDS: readonly AmbienceKind[] = ['grill', 'room'];
+// Grill sizzle level, and the fade time of every ambience in seconds
 const AMBIENCE_GAIN = 0.035;
 const AMBIENCE_FADE = 0.4;
+// Events that count as a user gesture; pointerdown is left out since it does not for touch
+const GESTURES = ['pointerup', 'click', 'keydown'] as const;
+// A cue asked for while the context was still waking is dropped once older than this (ms)
+const CUE_PATIENCE = 300;
 // Floor for exponential ramps, which cannot reach zero
 const SILENT = 0.0001;
 
@@ -26,15 +45,19 @@ interface AudioWindow {
   webkitAudioContext?: AudioContextCtor;
 }
 
-// Live nodes of the looping sizzle so it can be faded out and torn down
+// A sounding ambience, which fades out over the given seconds when stopped
 interface Ambience {
-  source: AudioBufferSourceNode;
-  filter: BiquadFilterNode;
-  gain: GainNode;
+  stop: (fade: number) => void;
 }
 
-// Optional sound layer, off until the visitor opts in. Every sound is synthesized with
-// Web Audio, and the AudioContext is only ever created inside a user gesture.
+// One kind of ambience: what the host last asked for, and its sound while it plays
+interface Layer {
+  wanted: boolean;
+  playing: Ambience | null;
+}
+
+// Optional sound layer, off until the visitor opts in. Everything but the room recording is
+// synthesized with Web Audio, and the AudioContext is only ever created inside a user gesture.
 @Injectable({ providedIn: 'root' })
 export class AhjoomahSound {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -44,9 +67,13 @@ export class AhjoomahSound {
   private ctx: AudioContext | null = null;
   private noise: AudioBuffer | null = null;
   private sizzle: AudioBuffer | null = null;
-  private ambienceNodes: Ambience | null = null;
-  // What the host last asked for, so turning sound on can start the sizzle
-  private ambienceWanted = false;
+  private room: RoomAmbience | null = null;
+  private readonly layers: Record<AmbienceKind, Layer> = {
+    grill: { wanted: false, playing: null },
+    room: { wanted: false, playing: null },
+  };
+  // The latest cue asked for while the context was not yet running
+  private pendingCue: { cue: SoundCue; at: number } | null = null;
   private disarmGesture: (() => void) | null = null;
 
   constructor() {
@@ -59,9 +86,10 @@ export class AhjoomahSound {
 
     inject(DestroyRef).onDestroy(() => {
       this.disarmGesture?.();
-      this.stopAmbience(true);
+      this.stopAll(true);
       this.ctx?.close().catch(() => undefined);
       this.ctx = null;
+      this.room = null;
     });
   }
 
@@ -74,12 +102,14 @@ export class AhjoomahSound {
       // Storage blocked (private mode etc.); the choice just won't persist
     }
 
-    // This click is the gesture, so the pending first-gesture listener is no longer needed
-    this.disarmGesture?.();
     if (next) {
-      if (this.ensureContext() && this.ambienceWanted) this.startAmbience();
+      // This click should unlock the audio; the listeners stay as a retry until it has
+      this.armGesture();
+      this.unlock();
     } else {
-      this.stopAmbience();
+      this.disarmGesture?.();
+      this.pendingCue = null;
+      this.stopAll();
     }
   }
 
@@ -87,6 +117,16 @@ export class AhjoomahSound {
     // Silent until enabled and a gesture has produced a context
     const ctx = this.enabledState() ? this.ctx : null;
     if (!ctx) return;
+    // A stopped clock would hold every cue and release them together, so keep only the latest
+    if (ctx.state !== 'running') {
+      this.pendingCue = { cue, at: Date.now() };
+      this.resume(ctx);
+      return;
+    }
+    this.sounding(ctx, cue);
+  }
+
+  private sounding(ctx: AudioContext, cue: SoundCue): void {
     try {
       const t = ctx.currentTime;
       switch (cue) {
@@ -102,51 +142,90 @@ export class AhjoomahSound {
         case 'whoosh':
           this.whoosh(ctx, t);
           break;
+        case 'clink':
+          this.clink(ctx, t);
+          break;
+        case 'clack':
+          this.clack(ctx, t);
+          break;
+        case 'bubble':
+          this.bubble(ctx, t);
+          break;
+        case 'glug':
+          this.glug(ctx, t);
+          break;
+        case 'plate':
+          this.plate(ctx, t);
+          break;
+        case 'paper':
+          this.paper(ctx, t);
+          break;
       }
     } catch {
       // A failed cue should never break the page
     }
   }
 
-  ambience(on: boolean): void {
-    this.ambienceWanted = on;
-    if (on && this.enabledState() && this.ctx) this.startAmbience();
-    if (!on) this.stopAmbience();
+  // Asks for one background or lets it go; the other kind is never touched
+  ambience(on: boolean, kind: AmbienceKind = 'grill'): void {
+    this.layers[kind].wanted = on;
+    if (!on) this.stopAmbience(kind);
+    else if (this.enabledState() && this.ctx) {
+      if (this.ctx.state === 'running') this.startAmbience(kind);
+      // Starts with the other wanted kinds once the context is running again
+      else this.resume(this.ctx);
+    }
   }
 
-  // Saved 'on': wait for the visitor's first pointer or key press before making sound
+  // Waits for a gesture to unlock the audio. Capture phase, so the context exists before the
+  // page's own handlers for the same event call play()
   private armGesture(): void {
     if (!this.isBrowser || this.disarmGesture) return;
     const onGesture = () => {
-      this.disarmGesture?.();
-      if (this.enabledState() && this.ensureContext() && this.ambienceWanted) {
-        this.startAmbience();
-      }
+      if (this.enabledState()) this.unlock();
     };
-    window.addEventListener('pointerdown', onGesture);
-    window.addEventListener('keydown', onGesture);
+    for (const type of GESTURES) window.addEventListener(type, onGesture, true);
     this.disarmGesture = () => {
-      window.removeEventListener('pointerdown', onGesture);
-      window.removeEventListener('keydown', onGesture);
+      for (const type of GESTURES) window.removeEventListener(type, onGesture, true);
       this.disarmGesture = null;
     };
   }
 
-  // Creates or resumes the context; must be called from within a user gesture
-  private ensureContext(): AudioContext | null {
-    if (!this.isBrowser) return null;
+  // Creates the context if needed and gets it running; must be called from within a user gesture
+  private unlock(): void {
+    if (!this.isBrowser) return;
     if (!this.ctx) {
       const w = window as unknown as AudioWindow;
       const Ctor = w.AudioContext ?? w.webkitAudioContext;
-      if (!Ctor) return null;
+      if (!Ctor) return;
       try {
         this.ctx = new Ctor();
       } catch {
-        return null;
+        return;
       }
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => undefined);
-    return this.ctx;
+    if (this.ctx.state === 'running') this.onRunning();
+    else this.resume(this.ctx);
+  }
+
+  // Asks a stopped context to run; without a gesture the browser may leave it stopped
+  private resume(ctx: AudioContext): void {
+    ctx
+      .resume()
+      .then(() => this.onRunning())
+      .catch(() => undefined);
+  }
+
+  // The context can make sound: stop listening for gestures and play what is waiting
+  private onRunning(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    this.disarmGesture?.();
+    const pending = this.pendingCue;
+    this.pendingCue = null;
+    if (!this.enabledState()) return;
+    this.startWanted();
+    if (pending && Date.now() - pending.at <= CUE_PATIENCE) this.sounding(ctx, pending.cue);
   }
 
   // Quick upward sine blip
@@ -216,54 +295,173 @@ export class AhjoomahSound {
     playFor(src, t, 0.36, bp, gain);
   }
 
-  private startAmbience(): void {
-    const ctx = this.ctx;
-    if (!ctx || this.ambienceNodes) return;
-    try {
-      const t = ctx.currentTime;
-      const source = ctx.createBufferSource();
-      source.buffer = this.sizzleBuffer(ctx);
-      source.loop = true;
-      // Keep only the hiss band of a grill
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(4500, t);
-      filter.Q.setValueAtTime(0.7, t);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(AMBIENCE_GAIN, t + AMBIENCE_FADE);
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      source.start(t);
-      this.ambienceNodes = { source, filter, gain };
-    } catch {
-      this.ambienceNodes = null;
+  // Two glasses touching: inharmonic high sines with a short ringing tail
+  private clink(ctx: AudioContext, t: number): void {
+    for (const [freq, level, decay] of [
+      [2100, 0.07, 0.4],
+      [3420, 0.042, 0.26],
+    ] as const) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      const gain = envelope(ctx, t, level, 0.002, decay);
+      osc.connect(gain);
+      playFor(osc, t, decay + 0.02, gain);
     }
   }
 
-  // Fades the sizzle out, then stops and disconnects it; immediate on teardown
-  private stopAmbience(immediate = false): void {
-    const nodes = this.ambienceNodes;
-    const ctx = this.ctx;
-    this.ambienceNodes = null;
-    if (!nodes || !ctx) return;
-    const disconnect = () => {
-      nodes.source.disconnect();
-      nodes.filter.disconnect();
-      nodes.gain.disconnect();
-    };
-    try {
-      const t = ctx.currentTime;
-      const fade = immediate ? 0 : AMBIENCE_FADE;
-      nodes.gain.gain.cancelScheduledValues(t);
-      nodes.gain.gain.setValueAtTime(nodes.gain.gain.value, t);
-      nodes.gain.gain.linearRampToValueAtTime(0, t + fade);
-      nodes.source.onended = disconnect;
-      nodes.source.stop(t + fade + 0.02);
-    } catch {
-      disconnect();
+  // Metal chopsticks: two bright noise clicks in quick succession
+  private clack(ctx: AudioContext, t: number): void {
+    for (const at of [t, t + 0.06]) {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(5, at);
+      bp.frequency.setValueAtTime(3200, at);
+      const gain = envelope(ctx, at, 0.22, 0.002, 0.035);
+      src.connect(bp);
+      bp.connect(gain);
+      playFor(src, at, 0.045, bp, gain);
     }
+  }
+
+  // Simmering pot: three rising blips, pitched a little differently every time
+  private bubble(ctx: AudioContext, t: number): void {
+    const base = 360 + Math.random() * 180;
+    for (let i = 0; i < 3; i++) {
+      const at = t + i * 0.07;
+      const freq = base * (1 + i * 0.3 + Math.random() * 0.1);
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, at);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.6, at + 0.05);
+      const gain = envelope(ctx, at, 0.09, 0.006, 0.07);
+      osc.connect(gain);
+      playFor(osc, at, 0.08, gain);
+    }
+  }
+
+  // Pouring bottle: a falling, muffled sine with a wobbling pitch
+  private glug(ctx: AudioContext, t: number): void {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(420, t);
+    osc.frequency.exponentialRampToValueAtTime(150, t + 0.36);
+    // A slow second oscillator bends the pitch up and down
+    const wobble = ctx.createOscillator();
+    wobble.type = 'sine';
+    wobble.frequency.setValueAtTime(13, t);
+    const depth = ctx.createGain();
+    depth.gain.setValueAtTime(45, t);
+    wobble.connect(depth);
+    depth.connect(osc.frequency);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(600, t);
+    const gain = envelope(ctx, t, 0.16, 0.02, 0.38);
+    osc.connect(lp);
+    lp.connect(gain);
+    playFor(wobble, t, 0.4, depth);
+    playFor(osc, t, 0.4, lp, gain);
+  }
+
+  // Ceramic tok: two partials that die almost at once
+  private plate(ctx: AudioContext, t: number): void {
+    for (const [freq, level, decay] of [
+      [1150, 0.12, 0.09],
+      [2750, 0.05, 0.05],
+    ] as const) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      const gain = envelope(ctx, t, level, 0.002, decay);
+      osc.connect(gain);
+      playFor(osc, t, decay + 0.01, gain);
+    }
+  }
+
+  // Turned page: a brief flick of high noise
+  private paper(ctx: AudioContext, t: number): void {
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer(ctx);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(2800, t);
+    hp.frequency.exponentialRampToValueAtTime(5500, t + 0.08);
+    const gain = envelope(ctx, t, 0.08, 0.015, 0.09);
+    src.connect(hp);
+    hp.connect(gain);
+    playFor(src, t, 0.1, hp, gain);
+  }
+
+  private startWanted(): void {
+    for (const kind of AMBIENCE_KINDS) {
+      if (this.layers[kind].wanted) this.startAmbience(kind);
+    }
+  }
+
+  private stopAll(immediate = false): void {
+    for (const kind of AMBIENCE_KINDS) this.stopAmbience(kind, immediate);
+  }
+
+  private startAmbience(kind: AmbienceKind): void {
+    const ctx = this.ctx;
+    const layer = this.layers[kind];
+    if (!ctx || layer.playing) return;
+    try {
+      layer.playing =
+        kind === 'grill' ? this.grillAmbience(ctx) : (this.room ??= new RoomAmbience(ctx)).start();
+    } catch {
+      layer.playing = null;
+    }
+  }
+
+  // Looping hiss of a hot grill
+  private grillAmbience(ctx: AudioContext): Ambience {
+    const t = ctx.currentTime;
+    const output = ctx.createGain();
+    output.gain.setValueAtTime(0, t);
+    output.gain.linearRampToValueAtTime(AMBIENCE_GAIN, t + AMBIENCE_FADE);
+    output.connect(ctx.destination);
+    const source = ctx.createBufferSource();
+    source.buffer = this.sizzleBuffer(ctx);
+    source.loop = true;
+    // Keep only the hiss band of a grill
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(4500, t);
+    filter.Q.setValueAtTime(0.7, t);
+    source.connect(filter);
+    filter.connect(output);
+    source.start(t);
+
+    const disconnect = () => {
+      for (const node of [source, filter, output]) node.disconnect();
+    };
+    return {
+      // Fade first, then stop the loop and take the graph apart
+      stop: (fade) => {
+        try {
+          const now = ctx.currentTime;
+          output.gain.cancelScheduledValues(now);
+          output.gain.setValueAtTime(output.gain.value, now);
+          output.gain.linearRampToValueAtTime(0, now + fade);
+          source.onended = disconnect;
+          source.stop(now + fade + 0.02);
+        } catch {
+          disconnect();
+        }
+      },
+    };
+  }
+
+  // Ends one kind with a short fade; immediate on teardown
+  private stopAmbience(kind: AmbienceKind, immediate = false): void {
+    const layer = this.layers[kind];
+    const playing = layer.playing;
+    layer.playing = null;
+    playing?.stop(immediate ? 0 : AMBIENCE_FADE);
   }
 
   // One second of white noise, shared by the noise-based cues
@@ -295,7 +493,7 @@ export class AhjoomahSound {
   }
 }
 
-// Gain node with a fast linear attack and an exponential decay, wired to the output
+// Gain node with a fast linear attack and an exponential decay, wired to the speakers
 function envelope(
   ctx: AudioContext,
   t: number,
