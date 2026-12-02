@@ -281,7 +281,8 @@ class FakeIntersectionObserver {
   }
 }
 
-describe('ReservationScene hand intro', () => {
+// Building the whole animated scene takes several seconds in jsdom, more than the default limit
+describe('ReservationScene hand intro', { timeout: 15_000 }, () => {
   const observers = FakeIntersectionObserver.instances;
 
   // Motion allowed with no mouse, and gsap's clock moved only by the test

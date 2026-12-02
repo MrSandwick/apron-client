@@ -17,16 +17,17 @@ class MascotHost {}
 describe('mascot motion', () => {
   let root: HTMLElement;
   let target: HTMLElement;
-  let now: number;
 
-  // Drive GSAP by hand so timers can be stepped through deterministically
+  // Drive GSAP by hand so timers can be stepped through deterministically. Stepped from the global
+  // timeline's own time, since specs share one gsap and another file may have moved that clock
   const advance = (secs: number) => {
-    for (let t = 0; t < secs; t += 0.05) gsap.updateRoot((now += 0.05));
+    for (let t = 0; t < secs; t += 0.05) {
+      gsap.globalTimeline.time(gsap.globalTimeline.time() + 0.05);
+    }
   };
 
   beforeEach(async () => {
     gsap.ticker.remove(gsap.updateRoot);
-    now = gsap.ticker.time;
     await TestBed.configureTestingModule({ imports: [MascotHost] }).compileComponents();
     const fixture = TestBed.createComponent(MascotHost);
     await fixture.whenStable();
