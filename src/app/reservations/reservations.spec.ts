@@ -665,6 +665,9 @@ describe('ReservationsPage companion scene', () => {
     const controls = Array.from(scene.querySelectorAll('[tabindex]'));
     expect(controls.length).toBeGreaterThan(0);
     expect(controls.every((c) => c.hasAttribute('data-item'))).toBe(true);
+    const clickable = Array.from(scene.querySelectorAll('.pointer-events-auto'));
+    expect(clickable.length).toBeGreaterThan(0);
+    expect(clickable.every((c) => c.hasAttribute('data-item'))).toBe(true);
     const card = el.querySelector('app-details-step')!;
     expect(card.compareDocumentPosition(scene) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -697,5 +700,95 @@ describe('ReservationsPage companion scene', () => {
     expect(content).toBeTruthy();
     expect(content?.classList.contains('relative')).toBe(true);
     expect(content?.contains(el.querySelector('h1'))).toBe(true);
+  });
+});
+
+describe('ReservationsPage table behind the guest form', () => {
+  const NARROW = '(max-width: 639px)';
+  const listeners = new Set<(event: { matches: boolean }) => void>();
+  let narrow = false;
+
+  // matchMedia whose phone-width answer can be flipped; every other query stays unmatched
+  beforeEach(() => {
+    listeners.clear();
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === NARROW && narrow,
+          media: query,
+          onchange: null,
+          addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+            if (query === NARROW) listeners.add(listener);
+          },
+          removeEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+            listeners.delete(listener);
+          },
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  // Opens the page at the given width and goes on to the guest step
+  async function openGuestStep(isNarrow: boolean) {
+    narrow = isNarrow;
+    const ctx = await setupWithSlots();
+    await ctx.fixture.whenStable();
+    const scene = byId(ctx.el, 'reservation-scene')!;
+    // Step one leaves the table usable at any width
+    expect(scene.hasAttribute('inert')).toBe(false);
+    reserve(ctx.fixture, ctx.el);
+    ctx.http.expectOne(HOLDS_URL).flush(holdBody());
+    ctx.fixture.detectChanges();
+    return { ...ctx, scene };
+  }
+
+  // Tells the page the viewport crossed the breakpoint
+  function resize(isNarrow: boolean) {
+    narrow = isNarrow;
+    listeners.forEach((listener) => listener({ matches: isNarrow }));
+  }
+
+  // On a phone the card covers the table, so the table cannot be focused
+  it('makes the scene inert on a narrow guest step and follows the viewport', async () => {
+    const { fixture, scene } = await openGuestStep(true);
+    expect(scene.hasAttribute('inert')).toBe(true);
+
+    resize(false);
+    fixture.detectChanges();
+    expect(scene.hasAttribute('inert')).toBe(false);
+
+    resize(true);
+    fixture.detectChanges();
+    expect(scene.hasAttribute('inert')).toBe(true);
+  });
+
+  // Wider screens show the table beside the form
+  it('leaves the scene usable on a wide guest step', async () => {
+    const { scene } = await openGuestStep(false);
+    expect(scene.hasAttribute('inert')).toBe(false);
+  });
+
+  // Going back to step one frees the table again
+  it('frees the scene on returning to step one', async () => {
+    const { el, http, fixture, scene } = await openGuestStep(true);
+    byId(el, 'change-selection')!.click();
+    http.expectOne((r) => r.url === SLOTS_URL).flush(slotsBody(todayIso()));
+    fixture.detectChanges();
+    expect(scene.hasAttribute('inert')).toBe(false);
+  });
+
+  // Leaving the page removes the viewport listener
+  it('removes its viewport listener when the page goes', async () => {
+    const { fixture } = await openGuestStep(true);
+    expect(listeners.size).toBe(1);
+    fixture.destroy();
+    expect(listeners.size).toBe(0);
   });
 });

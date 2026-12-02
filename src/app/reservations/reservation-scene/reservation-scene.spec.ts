@@ -267,3 +267,95 @@ describe('ReservationScene', () => {
     expect(gsap.getTweensOf(el.querySelector('[data-sway]')).length).toBe(0);
   });
 });
+
+// Stand-in for the observer jsdom lacks; the test says when the setting is on screen
+class FakeIntersectionObserver {
+  static readonly instances: FakeIntersectionObserver[] = [];
+  readonly observe = vi.fn();
+  readonly disconnect = vi.fn();
+  constructor(private readonly callback: (entries: unknown[]) => void) {
+    FakeIntersectionObserver.instances.push(this);
+  }
+  show(): void {
+    this.callback([{ isIntersecting: true, intersectionRatio: 1 }]);
+  }
+}
+
+describe('ReservationScene hand intro', () => {
+  const observers = FakeIntersectionObserver.instances;
+
+  // Motion allowed with no mouse, and gsap's clock moved only by the test
+  beforeEach(() => {
+    observers.length = 0;
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes('no-preference') && !query.includes('pointer'),
+          media: query,
+          onchange: null,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+    );
+    gsap.ticker.remove(gsap.updateRoot);
+  });
+
+  afterEach(() => {
+    // Destroy the scene while the stubs are still in place
+    TestBed.resetTestingModule();
+    gsap.ticker.add(gsap.updateRoot);
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const advance = (seconds: number) =>
+    gsap.globalTimeline.time(gsap.globalTimeline.time() + seconds);
+
+  // The card stays off the table until the others have landed and the setting is on screen
+  it('hides the card until the hand has placed it', async () => {
+    const { item, play } = await setup();
+    const card = item('card') as HTMLElement;
+    expect(card.style.visibility).toBe('hidden');
+    expect(observers.length).toBe(1);
+
+    // The wait is over, but the setting is not on screen yet
+    advance(5);
+    expect(card.style.visibility).toBe('hidden');
+    expect(play).not.toHaveBeenCalled();
+
+    observers[0].show();
+    advance(5);
+    expect(card.style.visibility).toBe('');
+    expect(card.style.opacity).toBe('');
+    // The paper sounds once, as the card touches down
+    expect(play.mock.calls).toEqual([['paper']]);
+  });
+
+  // The card cannot be clicked while the hand still has it
+  it('ignores card clicks until it is placed', async () => {
+    const { item, play } = await setup();
+    click(item('card'));
+    expect(play).not.toHaveBeenCalled();
+
+    advance(5);
+    observers[0].show();
+    advance(5);
+    play.mockClear();
+    click(item('card'));
+    expect(play.mock.calls).toEqual([['paper']]);
+  });
+
+  // Leaving before the card arrives drops the observer
+  it('disconnects its observer on destroy', async () => {
+    const { fixture } = await setup();
+    expect(observers[0].observe).toHaveBeenCalled();
+    expect(observers[0].disconnect).not.toHaveBeenCalled();
+
+    fixture.destroy();
+    expect(observers[0].disconnect).toHaveBeenCalled();
+  });
+});

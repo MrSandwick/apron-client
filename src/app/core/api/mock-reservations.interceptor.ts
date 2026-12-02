@@ -1,5 +1,7 @@
 // Development-only mock of the reservations API, so the booking flow runs without the Django
-// server or Wix. It mirrors server/reservations; see docs/mock-reservations.md
+// server or Wix. It mirrors server/reservations and is on by default in dev mode. To reach the
+// real API, run localStorage.setItem('apron-mock-reservations', 'off') in the browser console;
+// removing that key turns the mock back on
 import {
   HttpErrorResponse,
   HttpHeaders,

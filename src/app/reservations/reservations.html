@@ -1,17 +1,15 @@
-<!-- Page on the dusk sky, like the cart. On phones it fills the screen under the 65px navbar, with
-     the bottom padding left for the table; the guest form takes that room back -->
+<!-- Page on the dusk sky, like the cart. Below laptop width it fills the screen under the 65px navbar, with
+     the bottom padding left for the table; tablets centre the form above it, and on phones the guest
+     form takes back all but the sound button's -->
 <main
-  class="relative min-h-[calc(100svh-65px)] bg-linear-to-b from-sky-twilight to-sky-night px-3 pt-2.5 pb-[148px] text-night-text sm:min-h-[70vh] sm:px-6 sm:pt-14 sm:pb-72 lg:pb-24"
-  [class]="step() === 'guest' ? 'max-sm:pb-3' : ''"
+  class="relative min-h-[calc(100svh-65px)] bg-linear-to-b from-sky-twilight to-sky-night px-3 pt-2.5 pb-[200px] text-night-text sm:px-6 sm:pt-4 sm:pb-[calc(60px_+_min(26vw,262px))] sm:max-lg:flex sm:max-lg:flex-col lg:min-h-[70vh] lg:pt-14 lg:pb-24"
+  [class]="step() === 'guest' ? 'max-sm:pb-20' : ''"
   data-testid="reservations-page"
 >
-  <!-- Opt-in dining-room sound; also switches the table's tap sounds on -->
-  <app-sound-toggle tone="night" class="absolute top-2.5 right-3 z-20 sm:top-5 sm:right-6" />
-
   <!-- Heading and card, above the backdrop -->
-  <div class="relative z-10 mx-auto max-w-[640px]">
-    <!-- Page heading, over the card; on phones just the title, level with the sound toggle -->
-    <header class="mb-2.5 flex min-h-11 flex-col justify-center text-center sm:mb-8 sm:block">
+  <div class="relative z-10 mx-auto w-full max-w-[640px] sm:max-lg:my-auto">
+    <!-- Page heading, over the card; on phones just the title -->
+    <header class="mb-2.5 flex min-h-11 flex-col justify-center text-center sm:mb-8 sm:block sm:max-lg:mb-4">
       <p class="eyebrow max-sm:hidden">Reservations</p>
       <h1 class="font-display text-[24px] leading-tight text-brand-cream sm:mt-2 sm:text-[40px]">
         Reserve a table
@@ -23,7 +21,7 @@
 
     <!-- Current step, in a card -->
     <div
-      class="min-w-0 rounded-3xl border border-brand-amber/15 bg-brand-surface p-3.5 shadow-xl shadow-black/30 sm:p-8"
+      class="min-w-0 rounded-3xl border border-brand-amber/15 bg-brand-surface p-3.5 shadow-xl shadow-black/30 sm:p-8 sm:max-lg:p-6"
     >
       @switch (step()) {
         @case ('details') {
@@ -77,10 +75,19 @@
   </div>
 
   <!-- Dining table backdrop covering the whole page, behind the form. It ignores the pointer
-       except on the table items, and comes after the form so they follow it in tab order -->
+       except on the table items, and comes after the form so they follow it in tab order.
+       Inert while the form covers it on phones -->
   <app-reservation-scene
     data-testid="reservation-scene"
+    [attr.inert]="sceneCovered() ? '' : null"
     class="pointer-events-none absolute inset-0 z-0"
+  />
+
+  <!-- Opt-in dining-room sound, where the home hero has it; also switches the tap sounds on.
+       Wide screens pin it to the first screenful, since this page runs taller than that -->
+  <app-sound-toggle
+    tone="night"
+    class="absolute right-3 bottom-3 z-20 lg:top-[min(100svh_-_133px,100%_-_68px)] lg:bottom-auto"
   />
 
   <!-- Phone check before a cancel; native dialog, so it lives outside the card -->

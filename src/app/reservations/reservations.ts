@@ -30,6 +30,8 @@ type Step = 'details' | 'guest' | 'confirmation';
 // Query parameter that keeps the booking in the address, so a reload shows it again
 const ID_PARAM = 'reservationId';
 const DEFAULT_PARTY_SIZE = 2;
+// Phones, below Tailwind's sm breakpoint
+const NARROW_QUERY = '(max-width: 639px)';
 const HOLD_EXPIRED = 'Your table hold expired. Please choose a time again.';
 
 // The /reservations page: owns the booking state and moves the guest through the three steps
@@ -78,6 +80,11 @@ export class ReservationsPage {
   protected readonly cancelError = signal('');
   protected readonly cancelFieldErrors = signal<Record<string, string>>({});
 
+  // Whether the screen is phone sized; false until the browser has rendered
+  private readonly narrow = signal(false);
+  // On phones the guest form covers the table, so its items must not be focusable there
+  protected readonly sceneCovered = computed(() => this.narrow() && this.step() === 'guest');
+
   private slotsSub?: Subscription;
   private reservationSub?: Subscription;
   // Id from the address that the confirmation step is loading
@@ -96,7 +103,18 @@ export class ReservationsPage {
     // Dining-room background while the page is open; heard only once sound is switched on
     const sound = inject(AhjoomahSound);
     afterNextRender(() => sound.ambience(true, 'room'));
-    inject(DestroyRef).onDestroy(() => sound.ambience(false, 'room'));
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => sound.ambience(false, 'room'));
+
+    // Follow the viewport across the breakpoint (browser only; some test DOMs lack matchMedia)
+    afterNextRender(() => {
+      if (typeof window.matchMedia !== 'function') return;
+      const query = window.matchMedia(NARROW_QUERY);
+      this.narrow.set(query.matches);
+      const onChange = (event: MediaQueryListEvent) => this.narrow.set(event.matches);
+      query.addEventListener('change', onChange);
+      destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
+    });
 
     // The address drives the page: an id means show that booking, none means start fresh
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {

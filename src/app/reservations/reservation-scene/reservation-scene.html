@@ -108,7 +108,7 @@
     data-layer="table"
     data-depth="1"
     data-pointer-x-only
-    class="absolute -inset-x-[60px] bottom-0 h-[190px] sm:h-[230px] lg:h-[clamp(290px,38vh,420px)]"
+    class="absolute -inset-x-[60px] bottom-0 h-[190px] sm:h-[clamp(230px,27svh,380px)] lg:h-[clamp(290px,38vh,420px)]"
   >
     <div data-intro class="relative size-full">
       <!-- Night-coloured skirt below the table, so moving the layer never shows the room behind it -->
@@ -140,7 +140,7 @@
            SVG items share one coordinate box. The RESERVED card is a real 3D tent in CSS (see below) -->
       <div
         data-setting="left"
-        class="absolute bottom-[calc(14px+24px)] lg:bottom-[calc(14px+40px)] left-[calc(3%+60px)] w-[50vw] max-w-[520px] sm:w-[52vw] lg:left-[calc(1%+68px)] lg:w-[min(36vw,680px)] lg:max-w-none aspect-[520/320]"
+        class="absolute bottom-[calc(14px+40px)] sm:bottom-[calc(14px+48px)] lg:bottom-[calc(14px+40px)] left-[calc(3%+60px)] w-[min(68vw,260px)] max-w-[520px] sm:w-[min(46vw,460px)] lg:left-[calc(1%+68px)] lg:w-[min(36vw,680px)] lg:max-w-none aspect-[520/320]"
       >
         <svg
           viewBox="0 0 520 320"
@@ -231,7 +231,8 @@
               <ellipse data-focus cx="-4" cy="-50" rx="42" ry="64" [class]="ui.ring" />
             </g>
           </g>
-          <!-- Steel chopsticks and a long spoon lying at an angle in front, with their shadows -->
+          <!-- Steel chopsticks and a long spoon lying at an angle in front, with their shadows.
+               Left off phones, like the spinach, so the other pieces can be larger -->
           <g
             data-prop
             data-order="6"
@@ -240,6 +241,7 @@
             role="button"
             tabindex="0"
             aria-label="Chopsticks and spoon, tap to rattle"
+            class="max-sm:hidden"
             [class]="ui.item"
             (click)="tap('utensils')"
             (keydown.enter)="tap('utensils')"
@@ -328,13 +330,13 @@
                   <div class="absolute inset-x-0 top-0 h-[3px] bg-white/80"></div>
                   <div class="absolute inset-[9%] border border-sky-evening/35"></div>
                   <div class="absolute inset-0 flex flex-col items-center justify-center gap-[4%] text-sky-evening">
-                    <p class="font-sans text-[clamp(10px,2.9vw,21px)] font-bold tracking-[0.14em]">RESERVED</p>
+                    <p class="font-sans text-[clamp(10px,3.9vw,15px)] sm:text-[clamp(10px,2.9vw,21px)] font-bold tracking-[0.14em]">RESERVED</p>
                     <div class="flex items-center gap-[3%]">
                       <span class="h-[2px] w-[18%] bg-brand-amber"></span>
                       <span class="size-[0.6em] rotate-45 bg-brand-amber"></span>
                       <span class="h-[2px] w-[18%] bg-brand-amber"></span>
                     </div>
-                    <p class="font-kr text-[clamp(8px,2.3vw,16px)] font-bold tracking-[0.25em] text-sky-evening/80">예약석</p>
+                    <p class="font-kr text-[clamp(8px,3.1vw,12px)] sm:text-[clamp(8px,2.3vw,16px)] font-bold tracking-[0.25em] text-sky-evening/80">예약석</p>
                   </div>
                 </div>
               </div>
@@ -390,7 +392,7 @@
         viewBox="0 0 520 320"
         role="group"
         aria-label="Right side of the table: soju bottle, stew pot, spinach and soju glasses"
-        class="absolute right-[calc(3%+60px)] bottom-[calc(14px+24px)] lg:bottom-[calc(14px+40px)] w-[50vw] max-w-[520px] overflow-visible sm:w-[52vw] lg:right-[calc(2%+60px)] lg:w-[min(36vw,680px)] lg:max-w-none"
+        class="absolute right-[calc(3%+60px)] bottom-[calc(14px+40px)] sm:bottom-[calc(14px+48px)] lg:bottom-[calc(14px+40px)] w-[min(68vw,260px)] max-w-[520px] overflow-visible sm:w-[min(46vw,460px)] lg:right-[calc(2%+90px)] lg:w-[min(36vw,680px)] lg:max-w-none"
       >
         <!-- Warm light from the pot, behind everything else in the setting -->
         <g data-stew-glow aria-hidden="true">
@@ -502,6 +504,7 @@
             role="button"
             tabindex="0"
             aria-label="Spinach plate, tap to hop"
+            class="max-sm:hidden"
             [class]="ui.item"
             (click)="tap('spinach')"
             (keydown.enter)="tap('spinach')"
