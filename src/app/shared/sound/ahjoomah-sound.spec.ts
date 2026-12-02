@@ -1,6 +1,7 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AhjoomahSound, AmbienceKind, SoundCue } from './ahjoomah-sound';
+import { ROOM_LEVEL, ROOM_URL } from './room-ambience';
 import { SoundToggle } from './sound-toggle';
 
 // Minimal Web Audio stand-in, since jsdom has none; it records every node it makes
@@ -23,63 +24,83 @@ class FakeParam {
   }
 }
 
+type NodeKind = 'oscillator' | 'gain' | 'filter' | 'source';
+
 class FakeNode {
   type = '';
   loop = false;
   buffer: unknown = null;
   started = false;
   stopped = false;
+  // Audio clock times given to start() and to the latest stop()
+  startTime?: number;
+  stopTime?: number;
   onended: (() => void) | null = null;
   readonly gain = new FakeParam();
   readonly frequency = new FakeParam();
   readonly Q = new FakeParam();
   // Everything this node was wired into
   readonly targets: unknown[] = [];
+  constructor(readonly kind: NodeKind) {}
   connect(target?: unknown) {
     this.targets.push(target);
     return this;
   }
   disconnect() {}
-  start() {
+  start(when = 0) {
     this.started = true;
+    this.startTime = when;
   }
-  stop() {
+  stop(when = 0) {
     this.stopped = true;
+    this.stopTime = when;
   }
 }
 
+// What decoding the room recording yields
+const recording = {};
 const created: FakeNode[] = [];
+const contexts: FakeAudioContext[] = [];
 // The speakers, shared so tests can tell which nodes feed them directly
 const destination = {};
 
 class FakeAudioContext {
+  // How a new context begins, and whether resume() is able to start it
+  static startState = 'running';
+  static allowResume = true;
   currentTime = 0;
   sampleRate = 8000;
-  state = 'suspended';
+  state = FakeAudioContext.startState;
   readonly destination = destination;
-  private make() {
-    const node = new FakeNode();
+  constructor() {
+    contexts.push(this);
+  }
+  private make(kind: NodeKind) {
+    const node = new FakeNode(kind);
     created.push(node);
     return node;
   }
   createOscillator() {
-    return this.make();
+    return this.make('oscillator');
   }
   createGain() {
-    return this.make();
+    return this.make('gain');
   }
   createBiquadFilter() {
-    return this.make();
+    return this.make('filter');
   }
   createBufferSource() {
-    return this.make();
+    return this.make('source');
   }
-  createBuffer(_channels: number, length: number) {
-    const data = new Float32Array(length);
-    return { getChannelData: () => data };
+  decodeAudioData() {
+    return Promise.resolve(recording);
+  }
+  createBuffer(channels: number, length: number) {
+    const data = Array.from({ length: channels }, () => new Float32Array(length));
+    return { getChannelData: (channel: number) => data[channel] };
   }
   resume() {
-    this.state = 'running';
+    if (FakeAudioContext.allowResume) this.state = 'running';
     return Promise.resolve();
   }
   close() {
@@ -89,17 +110,47 @@ class FakeAudioContext {
 
 type AudioGlobal = { AudioContext?: unknown };
 
+const allLoops = () => created.filter((n) => n.loop);
+const started = (from = 0) => created.slice(from).filter((n) => n.started);
+const roomLoops = () => allLoops().filter((n) => n.buffer === recording);
+// Stopped within the fade of a stop made at the start of the clock
+const silenced = (n: FakeNode) => n.stopTime !== undefined && n.stopTime < 0.5;
+// Lets resume() and the recording's load run their callbacks
+async function settle() {
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+}
+
+// Stands in for the network; answers with an empty file unless a test says otherwise
+const response = (ok: boolean) =>
+  ({
+    ok,
+    status: ok ? 200 : 404,
+    arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
+  }) as Response;
+let fetched: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  created.length = 0;
+  contexts.length = 0;
+  FakeAudioContext.startState = 'running';
+  FakeAudioContext.allowResume = true;
+  fetched = vi.fn(() => Promise.resolve(response(true)));
+  vi.stubGlobal('fetch', fetched);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe('AhjoomahSound', () => {
   let sound: AhjoomahSound;
 
   beforeEach(() => {
-    created.length = 0;
     localStorage.clear();
     (globalThis as AudioGlobal).AudioContext = FakeAudioContext;
     sound = TestBed.inject(AhjoomahSound);
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     delete (globalThis as AudioGlobal).AudioContext;
     localStorage.clear();
   });
@@ -149,118 +200,128 @@ describe('AhjoomahSound', () => {
     expect(sound.enabled()).toBe(true);
   });
 
-  // Asks for a kind and returns the loops that request created
-  function startLoops(kind: AmbienceKind): FakeNode[] {
+  // Asks for a kind and returns the sources that request started
+  async function startSources(kind: AmbienceKind): Promise<FakeNode[]> {
     const from = created.length;
     sound.ambience(true, kind);
-    return created.slice(from).filter((n) => n.loop);
+    await settle();
+    return started(from);
   }
-
-  const allLoops = () => created.filter((n) => n.loop);
 
   // The reservations room and the hero grill never stop each other
   it.each([
     ['grill', 'room'],
     ['room', 'grill'],
-  ] as const)('stopping the %s leaves the %s playing', (leaving, staying) => {
+  ] as const)('stopping the %s leaves the %s playing', async (leaving, staying) => {
     sound.toggle();
-    const kept = startLoops(staying);
-    const dropped = startLoops(leaving);
+    const kept = await startSources(staying);
+    const dropped = await startSources(leaving);
     expect(kept.length).toBeGreaterThan(0);
     expect(dropped.length).toBeGreaterThan(0);
 
     sound.ambience(false, leaving);
-    expect(dropped.every((n) => n.stopped)).toBe(true);
-    expect(kept.some((n) => n.stopped)).toBe(false);
+    expect(dropped.every(silenced)).toBe(true);
+    expect(kept.some(silenced)).toBe(false);
 
     sound.ambience(false, staying);
-    expect(kept.every((n) => n.stopped)).toBe(true);
+    expect(kept.every(silenced)).toBe(true);
   });
 
   // A page asking for the room before the hero lets go of the grill still gets the room
-  it('remembers each wanted kind on its own', () => {
+  it('remembers each wanted kind on its own', async () => {
     sound.ambience(true, 'room');
     sound.ambience(false);
     sound.toggle();
-    // Murmur and simmer, with no grill
-    expect(allLoops().length).toBe(2);
+    await settle();
+    // Only the recording, with no grill beside it
+    expect(roomLoops().length).toBe(1);
+    expect(allLoops().length).toBe(1);
   });
 
   // The switch covers both kinds, in both directions
-  it('toggle starts every wanted kind and stops them all', () => {
+  it('toggle starts every wanted kind and stops them all', async () => {
     sound.ambience(true);
     sound.ambience(true, 'room');
     sound.toggle();
-    const first = allLoops();
-    expect(first.length).toBe(3);
-    expect(first.every((n) => n.started)).toBe(true);
+    await settle();
+    const first = started();
+    expect(allLoops().length).toBe(2);
 
     sound.toggle();
-    expect(first.every((n) => n.stopped)).toBe(true);
+    expect(first.every(silenced)).toBe(true);
 
     sound.toggle();
-    expect(allLoops().length).toBe(6);
+    await settle();
+    expect(allLoops().length).toBe(4);
   });
 
-  // Destroying the app ends loops and schedules
-  it('tears everything down on destroy', () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  // Destroying the app ends the sounds
+  it('tears everything down on destroy', async () => {
     sound.toggle();
     sound.ambience(true);
     sound.ambience(true, 'room');
+    await settle();
 
     TestBed.resetTestingModule();
-    expect(allLoops().every((n) => n.stopped)).toBe(true);
-    const after = created.length;
-    vi.advanceTimersByTime(30_000);
-    expect(created.length).toBe(after);
-    vi.useRealTimers();
+    expect(started().every(silenced)).toBe(true);
   });
 
-  describe('room schedule', () => {
-    beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
-    afterEach(() => vi.useRealTimers());
-
-    // Glass clinks and plucked notes keep arriving while the room plays
-    it('adds clinks and notes over time', () => {
+  describe('room ambience', () => {
+    async function startRoom() {
       sound.toggle();
       sound.ambience(true, 'room');
-      const from = created.length;
-      vi.advanceTimersByTime(8_000);
-      const oscillatorTypes = created.slice(from).map((n) => n.type);
-      expect(oscillatorTypes).toContain('sine');
-      expect(oscillatorTypes).toContain('triangle');
+      await settle();
+    }
+
+    // The file is only downloaded by a visitor who turns sound on, and only once
+    it('fetches the recording once, and only while sound is on', async () => {
+      sound.ambience(true, 'room');
+      await settle();
+      expect(fetched).not.toHaveBeenCalled();
+
+      sound.toggle();
+      await settle();
+      sound.toggle();
+      sound.toggle();
+      await settle();
+      expect(fetched).toHaveBeenCalledTimes(1);
+      expect(fetched).toHaveBeenCalledWith(ROOM_URL);
     });
 
-    // One output gain feeds the speakers, so fading it silences scheduled notes too
-    it('routes every room sound through one gain node', () => {
-      sound.toggle();
-      const from = created.length;
-      sound.ambience(true, 'room');
-      vi.advanceTimersByTime(15_000);
-      const direct = created.slice(from).filter((n) => n.targets.includes(destination));
+    // It loops quietly through one gain node
+    it('loops the recording at a low level', async () => {
+      await startRoom();
+      const [loop] = roomLoops();
+      expect(loop.started).toBe(true);
+      const direct = created.filter((n) => n.targets.includes(destination));
       expect(direct.length).toBe(1);
+      expect(direct[0].gain.value).toBe(ROOM_LEVEL);
+
+      sound.ambience(false, 'room');
+      expect(direct[0].gain.value).toBe(0);
+      expect(silenced(loop)).toBe(true);
     });
 
-    // Stopping the room or switching sound off clears its timers
-    it.each(['stop', 'toggle'] as const)('schedules nothing after %s', (way) => {
+    // Leaving before the file arrives must not start it afterwards
+    it('stays silent if stopped while loading', async () => {
       sound.toggle();
       sound.ambience(true, 'room');
-      vi.advanceTimersByTime(8_000);
-
-      if (way === 'stop') sound.ambience(false, 'room');
-      else sound.toggle();
-
-      const after = created.length;
-      vi.advanceTimersByTime(30_000);
-      expect(created.length).toBe(after);
+      sound.ambience(false, 'room');
+      await settle();
+      expect(allLoops().length).toBe(0);
     });
 
-    // Nothing is scheduled until sound is on
-    it('schedules nothing while disabled', () => {
-      sound.ambience(true, 'room');
-      vi.advanceTimersByTime(30_000);
-      expect(created.length).toBe(0);
+    // A failed download is quiet, and the next switch-on tries again
+    it('retries after a failed load', async () => {
+      fetched.mockImplementationOnce(() => Promise.resolve(response(false)));
+      await startRoom();
+      expect(allLoops().length).toBe(0);
+
+      sound.toggle();
+      sound.toggle();
+      await settle();
+      expect(fetched).toHaveBeenCalledTimes(2);
+      expect(roomLoops().length).toBe(1);
     });
   });
 
@@ -295,26 +356,141 @@ describe('AhjoomahSound', () => {
 
 describe('AhjoomahSound with a saved choice', () => {
   beforeEach(() => {
-    created.length = 0;
     localStorage.setItem('ahjoomah-sound', 'on');
     (globalThis as AudioGlobal).AudioContext = FakeAudioContext;
   });
 
   afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
     delete (globalThis as AudioGlobal).AudioContext;
     localStorage.clear();
   });
 
-  // Saved 'on' stays silent until the first gesture, then starts every wanted kind
-  it('starts every wanted kind on the first gesture', () => {
+  // Builds the service and runs the render that restores the saved choice
+  function restored(): AhjoomahSound {
     const sound = TestBed.inject(AhjoomahSound);
     TestBed.tick();
+    return sound;
+  }
+
+  const gesture = (type: string) => window.dispatchEvent(new Event(type));
+
+  // Saved 'on' stays silent until the first gesture, then starts every wanted kind
+  it.each(['pointerup', 'click', 'keydown'])('starts every wanted kind on %s', async (type) => {
+    const sound = restored();
     sound.ambience(true);
     sound.ambience(true, 'room');
     expect(created.length).toBe(0);
 
-    window.dispatchEvent(new Event('pointerdown'));
-    expect(created.filter((n) => n.loop && n.started).length).toBe(3);
+    gesture(type);
+    await settle();
+    expect(allLoops().filter((n) => n.started).length).toBe(2);
+    expect(roomLoops().length).toBe(1);
+  });
+
+  // A touch's pointerdown is not a user activation, so nothing is created on it
+  it('ignores pointerdown', () => {
+    restored();
+    gesture('pointerdown');
+    expect(contexts.length).toBe(0);
+  });
+
+  // A context the browser keeps suspended is retried on the next gesture, then left alone
+  it('keeps listening until the context is running', async () => {
+    FakeAudioContext.startState = 'suspended';
+    FakeAudioContext.allowResume = false;
+    const sound = restored();
+    sound.ambience(true);
+    gesture('pointerup');
+    await settle();
+    expect(contexts.length).toBe(1);
+    expect(created.length).toBe(0);
+
+    FakeAudioContext.allowResume = true;
+    gesture('click');
+    await settle();
+    expect(contexts.length).toBe(1);
+    expect(allLoops().length).toBe(1);
+
+    // Disarmed: a later gesture no longer asks the context to resume
+    const resume = vi.spyOn(FakeAudioContext.prototype, 'resume');
+    contexts[0].state = 'suspended';
+    gesture('keydown');
+    expect(resume).not.toHaveBeenCalled();
+  });
+
+  // The window listener runs before the page's own handler, so that first key press is heard
+  it('has a context ready for a handler of the very first key press', () => {
+    const sound = restored();
+    const item = document.createElement('div');
+    item.addEventListener('keydown', () => sound.play('plate'));
+    document.body.appendChild(item);
+
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(started().length).toBeGreaterThan(0);
+    item.remove();
+  });
+
+  // Cues asked for on a stopped clock do not all fire together later
+  it('plays only the latest cue once a suspended context wakes', async () => {
+    FakeAudioContext.startState = 'suspended';
+    FakeAudioContext.allowResume = false;
+    const sound = restored();
+    gesture('click');
+    sound.play('pop');
+    sound.play('pop');
+    await settle();
+    expect(created.length).toBe(0);
+
+    FakeAudioContext.allowResume = true;
+    gesture('click');
+    await settle();
+    expect(created.filter((n) => n.kind === 'oscillator').length).toBe(1);
+  });
+
+  // A cue that has waited too long is forgotten
+  it('drops a stale cue', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    FakeAudioContext.startState = 'suspended';
+    FakeAudioContext.allowResume = false;
+    const sound = restored();
+    gesture('click');
+    sound.play('pop');
+    await settle();
+
+    vi.setSystemTime(Date.now() + 5000);
+    FakeAudioContext.allowResume = true;
+    gesture('click');
+    await settle();
+    expect(created.length).toBe(0);
+  });
+
+  // play() itself wakes a context that was suspended after it had been running
+  it('resumes a suspended context from play()', async () => {
+    const sound = restored();
+    gesture('click');
+    contexts[0].state = 'suspended';
+    sound.play('pop');
+    expect(created.length).toBe(0);
+
+    await settle();
+    expect(contexts[0].state).toBe('running');
+    expect(started().length).toBe(1);
+  });
+
+  // Switching off while still locked removes the gesture listeners
+  it('stops listening when switched off before unlocking', async () => {
+    FakeAudioContext.startState = 'suspended';
+    FakeAudioContext.allowResume = false;
+    const sound = restored();
+    gesture('pointerup');
+    sound.toggle();
+    await settle();
+
+    const resume = vi.spyOn(FakeAudioContext.prototype, 'resume');
+    gesture('click');
+    expect(resume).not.toHaveBeenCalled();
   });
 
   // Server rendering never builds audio or schedules sounds
@@ -325,6 +501,7 @@ describe('AhjoomahSound with a saved choice', () => {
     sound.ambience(true, 'room');
     sound.play('clink');
     expect(created.length).toBe(0);
+    expect(contexts.length).toBe(0);
   });
 });
 
