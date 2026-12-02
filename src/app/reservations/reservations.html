@@ -1,8 +1,8 @@
-<!-- Page on the dusk sky, like the cart. Below laptop width it fills the screen under the 65px navbar, with
-     the bottom padding left for the table; tablets centre the form above it, and on phones the guest
-     form takes back all but the sound button's -->
+<!-- Page on the dusk sky, like the cart. It fills the screen under the 65px navbar, so the footer starts
+     below the fold, with the bottom padding left for the table; tablets centre the form above it, and on
+     phones the guest form takes back all but the sound button's -->
 <main
-  class="relative min-h-[calc(100svh-65px)] bg-linear-to-b from-sky-twilight to-sky-night px-3 pt-2.5 pb-[200px] text-night-text sm:px-6 sm:pt-4 sm:pb-[calc(60px_+_min(26vw,262px))] sm:max-lg:flex sm:max-lg:flex-col lg:min-h-[70vh] lg:pt-14 lg:pb-24"
+  class="relative min-h-[calc(100svh-65px)] bg-linear-to-b from-sky-twilight to-sky-night px-3 pt-2.5 pb-[clamp(250px,calc(100svh-604px),400px)] text-night-text sm:px-6 sm:pt-4 sm:pb-[calc(60px_+_min(26vw,262px))] sm:max-lg:flex sm:max-lg:flex-col lg:pt-14 lg:pb-24"
   [class]="step() === 'guest' ? 'max-sm:pb-20' : ''"
   data-testid="reservations-page"
 >

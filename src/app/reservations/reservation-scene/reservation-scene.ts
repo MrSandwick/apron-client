@@ -2,7 +2,6 @@ import { Component, ElementRef, OnDestroy, afterNextRender, inject } from '@angu
 import { gsap } from 'gsap';
 import { motionAllowed, whenMotionAllowed } from '../../shared/motion';
 import { AhjoomahSound } from '../../shared/sound/ahjoomah-sound';
-import { armHandIntro } from './hand-intro';
 import { TAP_CUES, TableItem, TableTaps } from './table-taps';
 
 // How far (px) the nearest layer shifts away from the cursor; far layers move less
@@ -13,14 +12,12 @@ const SCROLL_SHIFT = 0.12;
 // Seconds before the first place setting is put down, and between one and the next
 const SETTING_START = 1.3;
 const SETTING_GAP = 0.2;
-// Pause after the last piece lands before the hand brings the RESERVED card
-const HAND_PAUSE = 0.4;
 
 // Korean soju-house dining room around the booking card: bokeh, a blurred room of lamp-lit tables,
 // brass pendant lights, and a walnut table with the RESERVED card, a glass of water, a stew pot and
 // soju. Each [data-layer] drifts with the scroll and the cursor by its data-depth. On entry the room
 // settles, the lights pop on, the pendants drop in, the table rises, the setting pops up piece by
-// piece and a hand brings the card. Then the stew steams, the pendants sway and the bokeh breathes.
+// piece. Then the stew steams, the pendants sway and the bokeh breathes.
 // Motion only when the visitor allows it; cursor parallax only on a mouse. Every item on the table
 // can be clicked for a sound and a little animation
 @Component({
@@ -32,10 +29,6 @@ export class ReservationScene implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly sound = inject(AhjoomahSound);
   private readonly taps = new TableTaps();
-  // False only while the card is waiting for, or held by, the hand
-  private cardPlaced = true;
-  // The hand brings the card once per visit, even if the motion preference flips
-  private handPlayed = false;
   private media?: gsap.MatchMedia;
   private pointerMedia?: gsap.MatchMedia;
 
@@ -64,12 +57,13 @@ export class ReservationScene implements OnDestroy {
   // Centres of the distant lamp-lit tables, on the room's 1600 wide canvas
   protected readonly roomTables = [110, 380, 650, 950, 1220, 1490];
 
-  // Pendant positions and sizes; the inner two stay off phones so they never sit behind the title
+  // Pendant positions and sizes; the inner two stay off phones so they never sit behind the title.
+  // On phones the outer two hang high beside the title, so their shades clear the form card
   protected readonly pendants = [
-    { cls: 'left-[5%] -top-[70px] w-[64px] blur-[1px] sm:-top-[110px] sm:w-[90px]' },
+    { cls: 'left-[5%] -top-[94px] w-[52px] blur-[1px] sm:-top-[110px] sm:w-[90px]' },
     { cls: 'left-[21%] -top-[150px] hidden w-[70px] blur-[2px] md:block' },
     { cls: 'right-[21%] -top-[165px] hidden w-[66px] blur-[2px] md:block' },
-    { cls: 'right-[5%] -top-[60px] w-[70px] blur-[1px] sm:-top-[100px] sm:w-[100px]' },
+    { cls: 'right-[5%] -top-[100px] w-[56px] blur-[1px] sm:-top-[100px] sm:w-[100px]' },
   ];
 
   // Soju glasses at the front of the right-hand setting; the second sits a little further back
@@ -107,7 +101,6 @@ export class ReservationScene implements OnDestroy {
       const el = this.host.nativeElement;
 
       this.media = whenMotionAllowed(() => {
-        const stopHand = this.handPlayed ? undefined : this.bringCard(el);
         this.playIntro(el);
         this.startIdle(el);
 
@@ -127,11 +120,6 @@ export class ReservationScene implements OnDestroy {
             },
           }),
         );
-
-        return () => {
-          stopHand?.();
-          this.cardPlaced = true;
-        };
       });
 
       // Cursor parallax: fine pointers only, never under reduced motion
@@ -169,28 +157,15 @@ export class ReservationScene implements OnDestroy {
 
   // Click or key press on a table item: its sound, then its animation when motion is allowed
   protected tap(item: TableItem): void {
-    // The card cannot be touched until the hand has put it down
-    if (item === 'card' && !this.cardPlaced) return;
     this.sound.play(TAP_CUES[item]);
     if (motionAllowed()) this.taps.play(this.host.nativeElement, item);
-  }
-
-  // Holds the card back for the hand, which sets off once the other pieces are down
-  private bringCard(el: HTMLElement): () => void {
-    this.cardPlaced = false;
-    const landing = q(el, '[data-prop]:not([data-carried])').length;
-    return armHandIntro(el, SETTING_START + landing * SETTING_GAP + HAND_PAUSE, {
-      started: () => (this.handPlayed = true),
-      paper: () => this.sound.play(TAP_CUES.card),
-      placed: () => (this.cardPlaced = true),
-    });
   }
 
   // Entrance of about 3.5 s: the room settles out of a slight zoom, the bokeh pops on, the pendants
   // drop in on their cords and light up, the table rises into place, and then the place settings
   // are put down one by one, back to front. Each piece drops from above, lands with a small squash
   // as its shadow spreads under it, and the utensils slide in from the side instead. The stew
-  // steams and glows only once its pot has landed. The carried card is left to the hand
+  // steams and glows only once its pot has landed
   private playIntro(el: HTMLElement): void {
     const tl = gsap
       .timeline({ defaults: { ease: 'power3.out' } })
@@ -229,7 +204,7 @@ export class ReservationScene implements OnDestroy {
 
     // Back to front, so a nearer piece always lands over the ones behind it
     const props = gsap.utils
-      .toArray<SVGGElement>('[data-prop]:not([data-carried])', el)
+      .toArray<SVGGElement>('[data-prop]', el)
       .sort((a, b) => Number(a.dataset['order']) - Number(b.dataset['order']));
     props.forEach((prop, i) => {
       const at = SETTING_START + i * SETTING_GAP;

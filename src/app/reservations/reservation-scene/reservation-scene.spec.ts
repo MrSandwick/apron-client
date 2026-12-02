@@ -149,27 +149,6 @@ describe('ReservationScene', () => {
     expect(movable.every((m) => gsap.getTweensOf(m).length === 0)).toBe(true);
   });
 
-  // The hand is decoration that only appears while it places the card
-  it('keeps both hand layers hidden, silent and click-through by default', async () => {
-    const { el } = await setup();
-    const hands = Array.from(el.querySelectorAll<HTMLElement>('[data-hand]'));
-    expect(hands.map((h) => h.dataset['hand'])).toEqual(['back', 'front']);
-    for (const hand of hands) {
-      expect(hand.getAttribute('aria-hidden')).toBe('true');
-      expect(hand.classList.contains('invisible')).toBe(true);
-      expect(hand.classList.contains('pointer-events-none')).toBe(true);
-      expect(hand.style.visibility).toBe('');
-    }
-  });
-
-  // The fingers pass behind the card and the thumb and sleeve in front of it
-  it('sandwiches the card between the two hand layers', async () => {
-    const { el, item } = await setup();
-    const card = item('card');
-    expect(card.previousElementSibling).toBe(el.querySelector('[data-hand="back"]'));
-    expect(card.nextElementSibling).toBe(el.querySelector('[data-hand="front"]'));
-  });
-
   // Without motion the card is simply on the table
   it('leaves the card showing when motion is not allowed', async () => {
     const { item } = await setup();
@@ -204,23 +183,27 @@ describe('ReservationScene', () => {
     expect(table.querySelectorAll('[data-steam]').length).toBe(3);
   });
 
-  // Props are put down back to front, the utensils slide in, and the card waits for the hand
-  it('gives every set-down prop a landing order and leaves the card to the hand', async () => {
+  // Props are put down back to front, the utensils slide in and the card lands last
+  it('gives every prop a landing order', async () => {
     const { el } = await setup();
     const props = Array.from(el.querySelectorAll<SVGGElement>('[data-layer="table"] [data-prop]'));
-    const carried = props.filter((p) => p.hasAttribute('data-carried'));
-    expect(carried.map((p) => p.getAttribute('data-item'))).toEqual(['card']);
-    expect(carried[0].hasAttribute('data-order')).toBe(false);
-    const set = props.filter((p) => !p.hasAttribute('data-carried'));
     const orderOf = (name: string) =>
       Number(el.querySelector(`[data-item="${name}"]`)?.getAttribute('data-order'));
-    expect(set.length).toBe(8);
+    expect(props.length).toBe(9);
     expect(
-      ['bottle', 'water', 'kimchi', 'stew', 'spinach', 'utensils', 'glass-front', 'glass-back'].map(
-        orderOf,
-      ),
-    ).toEqual([1, 2, 3, 4, 5, 6, 7, 7]);
-    expect(set.filter((p) => p.hasAttribute('data-slide')).length).toBe(1);
+      [
+        'bottle',
+        'water',
+        'kimchi',
+        'stew',
+        'spinach',
+        'utensils',
+        'glass-front',
+        'glass-back',
+        'card',
+      ].map(orderOf),
+    ).toEqual([1, 2, 3, 4, 5, 6, 7, 7, 8]);
+    expect(props.filter((p) => p.hasAttribute('data-slide')).length).toBe(1);
   });
 
   // The tabletop planks all run to one vanishing point, so the table reads as receding
@@ -265,98 +248,5 @@ describe('ReservationScene', () => {
     const { el } = await setup();
     expect(gsap.getTweensOf(el.querySelector('[data-steam]')).length).toBe(0);
     expect(gsap.getTweensOf(el.querySelector('[data-sway]')).length).toBe(0);
-  });
-});
-
-// Stand-in for the observer jsdom lacks; the test says when the setting is on screen
-class FakeIntersectionObserver {
-  static readonly instances: FakeIntersectionObserver[] = [];
-  readonly observe = vi.fn();
-  readonly disconnect = vi.fn();
-  constructor(private readonly callback: (entries: unknown[]) => void) {
-    FakeIntersectionObserver.instances.push(this);
-  }
-  show(): void {
-    this.callback([{ isIntersecting: true, intersectionRatio: 1 }]);
-  }
-}
-
-// Building the whole animated scene takes several seconds in jsdom, more than the default limit
-describe('ReservationScene hand intro', { timeout: 15_000 }, () => {
-  const observers = FakeIntersectionObserver.instances;
-
-  // Motion allowed with no mouse, and gsap's clock moved only by the test
-  beforeEach(() => {
-    observers.length = 0;
-    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query: string) =>
-        ({
-          matches: query.includes('no-preference') && !query.includes('pointer'),
-          media: query,
-          onchange: null,
-          addEventListener: () => undefined,
-          removeEventListener: () => undefined,
-          addListener: () => undefined,
-          removeListener: () => undefined,
-          dispatchEvent: () => false,
-        }) as unknown as MediaQueryList,
-    );
-    gsap.ticker.remove(gsap.updateRoot);
-  });
-
-  afterEach(() => {
-    // Destroy the scene while the stubs are still in place
-    TestBed.resetTestingModule();
-    gsap.ticker.add(gsap.updateRoot);
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
-
-  const advance = (seconds: number) =>
-    gsap.globalTimeline.time(gsap.globalTimeline.time() + seconds);
-
-  // The card stays off the table until the others have landed and the setting is on screen
-  it('hides the card until the hand has placed it', async () => {
-    const { item, play } = await setup();
-    const card = item('card') as HTMLElement;
-    expect(card.style.visibility).toBe('hidden');
-    expect(observers.length).toBe(1);
-
-    // The wait is over, but the setting is not on screen yet
-    advance(5);
-    expect(card.style.visibility).toBe('hidden');
-    expect(play).not.toHaveBeenCalled();
-
-    observers[0].show();
-    advance(5);
-    expect(card.style.visibility).toBe('');
-    expect(card.style.opacity).toBe('');
-    // The paper sounds once, as the card touches down
-    expect(play.mock.calls).toEqual([['paper']]);
-  });
-
-  // The card cannot be clicked while the hand still has it
-  it('ignores card clicks until it is placed', async () => {
-    const { item, play } = await setup();
-    click(item('card'));
-    expect(play).not.toHaveBeenCalled();
-
-    advance(5);
-    observers[0].show();
-    advance(5);
-    play.mockClear();
-    click(item('card'));
-    expect(play.mock.calls).toEqual([['paper']]);
-  });
-
-  // Leaving before the card arrives drops the observer
-  it('disconnects its observer on destroy', async () => {
-    const { fixture } = await setup();
-    expect(observers[0].observe).toHaveBeenCalled();
-    expect(observers[0].disconnect).not.toHaveBeenCalled();
-
-    fixture.destroy();
-    expect(observers[0].disconnect).toHaveBeenCalled();
   });
 });
