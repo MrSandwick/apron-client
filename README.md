@@ -1,69 +1,63 @@
-# Client
+# Ahjoomah's Apron: website
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.17.
+The web front end for Ahjoomah's Apron, a Korean kitchen in Chicago's Chinatown. Guests can learn about the restaurant, browse the menu in English and Korean, build a cart, look at catering and reserve a table.
 
-## Development server
+Built with Angular 21 (with server-side rendering), Tailwind CSS, GSAP and Three.js. The menu and reservations come from a Django API kept in a separate private repository.
 
-To start a local development server, run:
+![Scrolling through the home page](.github/media/demo.webp)
 
-```bash
-ng serve
-```
+<table width="100%">
+  <tr>
+    <td width="50%" align="center"><img src=".github/media/menu.png" width="100%" alt="Menu page"><br><b>Menu</b></td>
+    <td width="50%" align="center"><img src=".github/media/reservations.png" width="100%" alt="Reservations page"><br><b>Reservations</b></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src=".github/media/home.png" width="100%" alt="Home page"><br><b>Home</b></td>
+    <td width="50%" align="center"><img src=".github/media/catering.png" width="100%" alt="Catering page"><br><b>Catering</b></td>
+  </tr>
+</table>
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+<sub>Captured from a local development build. The reservation times are mock data.</sub>
 
-## Menu data (API)
+## What's inside
 
-The `/menu` page loads its dishes from the Django API in `../server` (see `../server/README.md` for setup).
+| Page | What a guest can do |
+|---|---|
+| Home | Meet the restaurant and find out how to visit |
+| Menu | Browse dishes and choose their options |
+| Cart | Review an order. Delivery goes through Uber Eats; online checkout is not built yet |
+| Catering | See the catering offer and send an inquiry by email |
+| Reservations | Pick a time, hold a table, confirm or cancel |
 
-- **Development**: run the API on `127.0.0.1:8000`. `ng serve` forwards `/api` and `/media` to it (`proxy.conf.json`). If the API is down the page shows the bundled sample menu with a quiet notice.
-- **Rendering**: `/menu` is server-rendered on each request, not prerendered, so database edits show up without a rebuild. The server's copy of the menu is embedded in the page, so the browser does not ask the API again after hydration.
-- **Production**: put a reverse proxy in front that sends `/api`, `/media` and `/admin` to Django and everything else to the Angular server.
-- **The server must reach the API**: either leave `API_INTERNAL_URL` unset (the server calls the site's own public address, through the proxy), or set `API_INTERNAL_URL` to the API's internal address, for example `http://127.0.0.1:8000`.
-- **Allowed hosts**: Angular's server rejects requests whose `Host` header is not allowed and falls back to client-side rendering (no server-rendered menu). Set `NG_ALLOWED_HOSTS` to the site's domain or domains, comma separated, in production. `localhost` is accepted by default.
+## Run it locally
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+You need Node.js 22.
 
 ```bash
-ng build
+npm ci
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open http://localhost:4200/.
 
-## Running unit tests
+The API is optional for development:
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+- **Menu:** without the API, the page shows a bundled sample menu with a notice.
+- **Reservations:** in development a built-in mock answers, so the booking flow works on its own. To use the real API, run `localStorage.setItem('apron-mock-reservations', 'off')` in the browser console.
+
+With the API running on `127.0.0.1:8000`, `npm start` forwards `/api` and `/media` to it (`proxy.conf.json`).
+
+## Test and build
 
 ```bash
-ng test
+npx ng test --watch=false
+npm run build
+npm run serve:ssr:client
 ```
 
-## Running end-to-end tests
+## Deploying
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `/menu` is rendered on the server for each request, so menu edits appear without a rebuild.
+- Put a reverse proxy in front that sends `/api`, `/media` and `/admin` to Django and everything else to the Angular server.
+- Set `NG_ALLOWED_HOSTS` to the site's domain or domains, comma separated. Other hosts fall back to client-side rendering.
+- The Angular server must be able to reach the API. Leave `API_INTERNAL_URL` unset to go through the public address, or set it to the API's internal address.
