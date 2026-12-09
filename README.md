@@ -61,3 +61,7 @@ npm run serve:ssr:client
 - Put a reverse proxy in front that sends `/api`, `/media` and `/admin` to Django and everything else to the Angular server.
 - Set `NG_ALLOWED_HOSTS` to the site's domain or domains, comma separated. Other hosts fall back to client-side rendering.
 - The Angular server must be able to reach the API. Leave `API_INTERNAL_URL` unset to go through the public address, or set it to the API's internal address.
+
+## License
+
+Proprietary, all rights reserved. Made to order for Ahjoomah's Apron; no one else may use, copy or modify it without written permission. Third-party material keeps its own license. See [LICENSE](LICENSE).
